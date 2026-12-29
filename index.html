@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turbovax</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="turbovax-logo.png" />
+  <link rel="apple-touch-icon" href="turbovax-logo.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Turbovax" />
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-2: #111827;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #22c55e;
+      --warn: #f59e0b; --danger: #ef4444; --blue: #3b82f6; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(15,23,42,.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand strong { font-size: 1.15rem; color: #f8fafc; }
+    .plan-badge { font-size: .75rem; padding: 3px 8px; border-radius: 999px; font-weight: 700; }
+    .plan-basic { background: #1e3a8a; color: #bfdbfe; }
+    .plan-pro { background: #581c87; color: #e9d5ff; }
+    button, input, select, textarea {
+      border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); padding: 9px 12px; font-size: .95rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: .15s; }
+    button:hover { filter: brightness(1.08); }
+    button.primary { background: var(--accent); color: #052e16; border: none; }
+    button.warn { background: var(--warn); color: #111827; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
+    button.blue { background: var(--blue); color: #fff; border: none; }
+    button.ghost { background: transparent; }
+    .notif-btn { position: relative; }
+    .notif-count {
+      position: absolute; top: -6px; left: -6px; background: var(--danger); color: #fff;
+      font-size: .72rem; font-weight: 800; border-radius: 999px; min-width: 20px; height: 20px;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 5px;
+    }
+    .alert-banner {
+      background: linear-gradient(90deg, #92400e, #b45309);
+      border-bottom: 2px solid #fbbf24;
+      color: #fff; padding: 12px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+    main { max-width: 1120px; margin: 18px auto; padding: 0 14px 40px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .toolbar input { flex: 1; min-width: 200px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .card, .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .card { display: flex; flex-direction: column; gap: 10px; }
+    .panel { margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: .88rem; }
+    .price { font-size: 1.15rem; font-weight: 800; color: #4ade80; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #0f172a; border: 1px solid var(--border); }
+    .badge.ok { color: #4ade80; border-color: #166534; }
+    .badge.out { color: #f87171; border-color: #991b1b; }
+    .badge.fb { color: #60a5fa; border-color: #1d4ed8; }
+    .badge.unread { color: #fbbf24; border-color: #b45309; }
+    .media-box img, .media-box video { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; background: #000; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    .hidden { display: none !important; }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .plan-box { border: 2px solid var(--border); border-radius: 12px; padding: 14px; background: var(--card-2); cursor: pointer; }
+    .plan-box.active { border-color: var(--accent); }
+    .notif-item {
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+      background: var(--card-2); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .notif-item.unread { border-color: var(--warn); background: rgba(245, 158, 11, 0.1); }
+    .sound-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--card-2); margin-top: 10px;
+    }
+    .qr-card {
+      background: #fff; color: #0f172a; border-radius: 16px; padding: 24px; max-width: 340px;
+      text-align: center; margin: 16px auto 0; border: 2px solid #cbd5e1;
+    }
+    .qr-card h2 { margin: 0 0 6px; font-size: 1.4rem; color: #0f172a; }
+    .qr-card img { width: 210px; height: 210px; margin: 10px auto; display: block; }
+    .qr-card .qr-sub { font-size: .88rem; color: #475569; margin-top: 6px; }
+    .qr-card .qr-slug { font-size: .78rem; color: #64748b; background: #f1f5f9; padding: 4px 10px; border-radius: 999px; display: inline-block; margin-top: 6px; direction: ltr; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: url('turbovax-logo.png') center/520px no-repeat;
+      opacity: 0.05;
+      pointer-events: none;
+      z-index: 0;
+    }
+    header, .alert-banner, .install-bar, main, .modal-backdrop { position: relative; z-index: 1; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+    .install-bar {
+      background: linear-gradient(90deg, #064e3b, #065f46);
+      border-bottom: 1px solid #34d399;
+      color: #ecfdf5;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .admin-card {
+      background: #131826;
+      border: 1px solid #273046;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .admin-card h3 { margin: 0 0 6px; font-size: 1.25rem; color: #f8fafc; }
+    .admin-input {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid #263044;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    .gold-btn {
+      background: #eab308;
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 12px;
+    }
+    .offer-banner {
+      background: linear-gradient(90deg, #172033, #1e293b);
+      border: 1px solid #eab308;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    @media print {
+      header, .toolbar, .no-print, .alert-banner { display: none !important; }
+      body { background: #fff; color: #000; }
+      .panel { background: #fff; border: none; padding: 0; }
+      .qr-card { border: 2px solid #000; box-shadow: none; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="headerLogoImg" class="brand-logo" src="turbovax-logo.png" alt="Turbovax" />
+      <div>
+        <strong id="headerStoreName">Turbovax</strong>
+        <span id="headerPlanBadge" class="plan-badge plan-basic">باقة 300 ج</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="ghost" onclick="switchView('shop')">واجهة الزبون</button>
+      <button class="warn notif-btn" onclick="openOwnerEntry()">
+        <span id="ownerBtnLabel">وضع المالك</span>
+        <span id="notifBadge" class="notif-count hidden">0</span>
+      </button>
+      <button class="primary" onclick="triggerInstallApp()">تثبيت</button>
+      <button class="ghost" onclick="switchView('offers')">العروض</button>
+      <button class="ghost" onclick="switchView('qr')">QR المحل</button>
+    </div>
+  </header>
+
+    <div id="installBanner" class="install-bar no-print">
+    <div class="row">
+      <img id="bannerLogoImg" class="brand-logo" src="turbovax-logo.png" alt="Turbovax" />
+      <div>
+        <strong>تثبيت <span id="installAppName">Turbovax</span></strong>
+        <div class="muted" style="color:#d1fae5;">اضغط تثبيت لإضافته بالشعار والاسم.</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="primary" onclick="triggerInstallApp()">تثبيت</button>
+      <button class="ghost" style="border-color:#a7f3d0;color:#ecfdf5;" onclick="dismissInstallBanner()">إخفاء</button>
+    </div>
+  </div>
+
+  <div id="ownerAlertBanner" class="alert-banner hidden no-print">
+    <div>
+      <strong>🔔 تنبيه للمالك:</strong>
+      <span id="ownerAlertBannerText">لديك إشعارات وطلبات جديدة غير مقروءة!</span>
+    </div>
+    <div class="row">
+      <button class="primary" onclick="goToNotifications()">عرض الإشعارات والطلبات</button>
+      <button class="ghost" style="border-color:#fff;color:#fff;" onclick="playAlertSound()">🔊 تجربة الرنة</button>
+    </div>
+  </div>
+
+  <div id="subAlertBanner" class="alert-banner hidden no-print" style="background:linear-gradient(90deg,#7f1d1d,#991b1b);border-bottom-color:#f87171;">
+    <div>
+      <strong>💳 تنبيه الاشتراك:</strong>
+      <span id="subAlertBannerText">موعد تجديد الاشتراك قريب!</span>
+    </div>
+    <div class="row">
+      <button class="warn" onclick="goToSubscriptionSettings()">إدارة الاشتراك</button>
+      <button class="ghost" style="border-color:#fff;color:#fff;" onclick="playAlertSound()">🔊 رنة التنبيه</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- واجهة الزبون -->
+    <section id="view-shop">
+      <div class="toolbar">
+        <input id="searchInput" placeholder="ابحث عن أي صنف..." oninput="renderShop()" />
+        <select id="catFilter" onchange="renderShop()">
+          <option value="all">كل الفئات</option>
+          <option value="موتوسيكلات">موتوسيكلات</option>
+          <option value="مكن">مكن</option>
+          <option value="قطع غيار">قطع غيار</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div id="shopGrid" class="grid"></div>
+    </section>
+
+    <!-- واجهة المالك -->
+    <section id="view-owner" class="hidden">
+      <div class="panel row" style="justify-content:space-between;">
+        <div>
+          <h2 style="margin:0 0 4px;">لوحة تحكم: <span id="ownerStoreTitle">—</span></h2>
+          <div class="muted">جلسة المالك محفوظة تلقائياً على جهازك — مش هتحتاج تدخل الباسورد كل شوية</div>
+        </div>
+        <div class="row">
+          <button class="primary" onclick="openAddModal()">+ إضافة صنف جديد</button>
+          <button class="blue" onclick="enableBrowserNotifications()">🔔 تفعيل إشعارات المتصفح</button>
+          <button class="ghost" onclick="logoutOwner()">تسجيل خروج</button>
+        </div>
+      </div>
+
+      <!-- إعدادات الرنة والنغمات المخصصة -->
+      <div class="panel">
+        <h3 style="margin:0 0 8px;">🎵 رنة الإشعارات والتنبيهات</h3>
+        <div class="muted" style="margin-bottom:10px;">
+          اختار نغمة من الرنات الجاهزة، أو اختار أي ملف صوت من جهازك (أغنية/نغمة محمّلة من سناب تيوب أو مدير الملفات أو الصوتيات).
+        </div>
+        <div class="row">
+          <select id="ringtoneSelect" onchange="saveRingtoneChoice()" style="flex:1; min-width:220px;">
+            <option value="ding">رنة 1: تننن هادية (افتراضية)</option>
+            <option value="chime">رنة 2: جرس مبيعات سريع</option>
+            <option value="coin">رنة 3: كاشير / كوين</option>
+            <option value="siren">رنة 4: تنبيه قوي (تلت دقات)</option>
+            <option value="soft">رنة 5: نغمة ناعمة قصيرة</option>
+            <option value="custom">🎵 نغمة مخصصة من جهازي (صوتيات / سناب تيوب)</option>
+          </select>
+          <button class="primary" onclick="playAlertSound()">🔊 تجربة الرنة المختارة</button>
+        </div>
+        <div class="sound-box">
+          <div class="row" style="justify-content:space-between;">
+            <div>
+              <strong>اختيار ملف صوت من جهازك (MP3 / WAV / M4A / OGG):</strong>
+              <div class="muted" id="customSoundStatus">لم يتم اختيار ملف صوت مخصص بعد.</div>
+            </div>
+            <div class="row">
+              <input id="customRingtoneFile" type="file" accept="audio/*" onchange="handleCustomRingtoneUpload(event)" style="max-width:250px;" />
+              <button class="danger hidden" id="removeCustomRingtoneBtn" onclick="clearCustomRingtone()">حذف النغمة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- صندوق الإشعارات والتنبيهات المستمر -->
+      <div id="notifPanel" class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">🔔 صندوق الإشعارات والطلبات (بتفضل موجودة هنا لحد ما تقرأها)</h3>
+          <button class="ghost" onclick="markAllNotifsRead()">تعليم الكل كمقروء</button>
+        </div>
+        <div id="notifList"></div>
+      </div>
+
+      <!-- مراجعة طلبات الاشتراك (تصميم الأدمن) -->
+      <div class="admin-card">
+        <h3>🔐 مراجعة طلبات الاشتراك</h3>
+        <div class="muted">الصفحة دي ماتحتويش أي سر. كلمة الأدمن بتتكتب هنا وتتحفظ في متصفحك أنت بس.</div>
+        <input id="adminWorkerUrl" class="admin-input" style="direction:ltr;" placeholder="https://turbovax-worker.on2006ar.workers.dev" />
+        <input id="adminSecretKey" class="admin-input" type="password" placeholder="كلمة الأدمن (تتحفظ محلياً)" />
+        <div class="row">
+          <button class="gold-btn" onclick="saveAndRefreshSubscriptions()">حفظ وتحديث الطلبات</button>
+        </div>
+        <div id="subRequestsStatus" class="muted" style="margin-top:10px;">مفيش طلبات جديدة ✓</div>
+        <div id="subRequestsList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- إهداء اشتراك مجاني -->
+      <div class="admin-card">
+        <h3>🎁 إهداء اشتراك مجاني</h3>
+        <div class="muted">للعروض أو التعويض أو التجربة. العميل لازم يكون مسجّل في المنصة الأول.</div>
+        <input id="giftPhone" class="admin-input" placeholder="رقم العميل (مثال: 01007968078)" />
+        <select id="giftPlan" class="admin-input">
+          <option value="vip">VIP معرض 🏛️ — 950 ج</option>
+          <option value="pro">الباقة المتكاملة — 500 ج</option>
+          <option value="basic">الباقة الأساسية — 300 ج</option>
+        </select>
+        <input id="giftDays" class="admin-input" type="number" min="1" value="30" placeholder="المدة بالأيام" />
+        <button class="gold-btn" onclick="sendGiftSubscription()">إهداء الاشتراك</button>
+      </div>
+
+      <!-- إعدادات المحل والاشتراك -->
+      <div class="panel">
+        <h3 style="margin:0 0 10px;">🏪 بيانات المحل والاشتراك</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="setStoreName" placeholder="اسم المحل (مثال: معرض السلام للمكن)" style="flex:1; min-width:200px;" />
+          <input id="setVfNumber" placeholder="رقم فودافون كاش الخاص بالمحل" style="flex:1; min-width:180px;" />
+          <button class="primary" onclick="saveStoreSettings()">حفظ الإعدادات</button>
+        </div>
+        <div class="sound-box" style="margin-bottom:12px;">
+          <div class="muted" style="margin-bottom:8px;"><strong>🔐 تغيير كلمة سر وضع المالك:</strong></div>
+          <div class="row">
+            <input id="curPassInput" type="password" placeholder="كلمة السر الحالية" style="flex:1; min-width:160px;" />
+            <input id="newPassInput" type="password" placeholder="كلمة السر الجديدة (4 حروف على الأقل)" style="flex:1; min-width:180px;" />
+            <input id="confirmPassInput" type="password" placeholder="تأكيد كلمة السر الجديدة" style="flex:1; min-width:180px;" />
+            <button class="warn" onclick="changeOwnerPassword()">تحديث الباسورد</button>
+          </div>
+        </div>
+        <div id="subSettingsBox" class="sound-box" style="margin-bottom:12px;">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <div>
+              <strong>💳 موعد تجديد الاشتراك (تنبيه تلقائي قبلها بـ 3 أيام):</strong>
+              <div class="muted" id="subStatusText">جاري حساب حالة الاشتراك...</div>
+            </div>
+            <div class="row">
+              <input id="subRenewalDate" type="date" onchange="saveSubscriptionDate()" />
+              <button class="primary" onclick="renewSubscription30Days()">تجديد 30 يوم</button>
+            </div>
+          </div>
+        </div>
+        <div class="plan-grid">
+          <div id="planBasicBox" class="plan-box" onclick="selectPlan('basic')">
+            <strong>باقة أساسية — 300 ج.م / شهر</strong>
+            <div class="muted" style="margin-top:4px;">مخزون + حجز فودافون كاش إجباري + تقارير يومية + QR عادي + إشعارات ورنات مخصصة.</div>
+          </div>
+          <div id="planProBox" class="plan-box" onclick="selectPlan('pro')">
+            <strong>باقة متكاملة — 500 ج.م / شهر</strong>
+            <div class="muted" style="margin-top:4px;">كل مميزات الـ 300 + <strong>ربط ومزامنة تلقائية مع صفحة فيسبوك</strong> (من التطبيق للفيس والعكس).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ربط فيسبوك (باقة 500 فقط) -->
+      <div id="fbPanel" class="panel">
+        <h3 style="margin:0 0 8px;">📘 المزامنة التلقائية مع فيسبوك (ميزة باقة 500 جنيه)</h3>
+        <div id="fbLocked" class="muted">
+          ميزة المزامنة مع فيسبوك مغلقة حالياً لأنك على <strong>باقة 300 جنيه</strong>. اختر باقة 500 بالأعلى لتجربتها.
+        </div>
+        <div id="fbUnlocked" class="hidden">
+          <div class="row" style="margin-bottom:10px;">
+            <input id="fbPageName" placeholder="اسم أو رابط صفحة فيسبوك المحل" style="flex:1; min-width:220px;" />
+            <button class="blue" onclick="saveFbPage()">ربط الصفحة</button>
+            <button class="primary" onclick="simulateFbImport()">⬇️ محاكاة سحب منشور من فيسبوك للتطبيق</button>
+          </div>
+          <div class="muted">أي صنف تضيفه في باقة 500 سيُنشر تلقائياً بشارة «متزامن مع فيسبوك»، ويمكنك سحب منشورات الصفحة من الزر أعلاه.</div>
+        </div>
+      </div>
+
+      <!-- تقرير المبيعات حسب اليوم -->
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">📊 تقرير المبيعات حسب اليوم</h3>
+          <div class="row">
+            <input id="reportDate" type="date" onchange="renderReport()" />
+            <button class="ghost" onclick="setReportToday()">اليوم</button>
+          </div>
+        </div>
+        <div id="dailyReport"></div>
+      </div>
+
+      <!-- الخصم اليدوي للمخزون -->
+      <div class="panel">
+        <h3 style="margin:0 0 10px;">➖ خصم يدوي من المخزون (بيع خارج التطبيق)</h3>
+        <div class="row">
+          <select id="manualItem"></select>
+          <input id="manualQty" type="number" min="1" value="1" style="width:90px;" />
+          <input id="manualNote" placeholder="ملاحظة (مثال: بيع كاش)" style="flex:1; min-width:160px;" />
+          <button class="danger" onclick="manualDeduct()">خصم</button>
+        </div>
+      </div>
+
+      <!-- سجل الحجوزات -->
+      <div class="panel" style="overflow:auto;">
+        <h3 style="margin:0 0 10px;">🧾 سجل الحجوزات (مرتب بالتاريخ)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>الصنف</th><th>العدد</th><th>المبلغ</th>
+              <th>تليفون الزبون</th><th>محفظة فودافون كاش المُحوِّل منها</th><th>الحالة</th><th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- صفحة العروض والاشتراكات -->
+    <section id="view-offers" class="hidden">
+      <div class="offer-banner">
+        <div>
+          <strong style="color:#facc15;">🔥 عروض Turbovax وباقات الاشتراك</strong>
+          <div class="muted">التحويل على فودافون كاش: <strong style="color:#f8fafc;">01007968078</strong></div>
+        </div>
+        <button class="gold-btn" style="margin-top:0;" onclick="switchView('owner')">دخول لوحة الأدمن</button>
+      </div>
+      <div class="grid">
+        <div class="admin-card">
+          <h3>الباقة الأساسية — 300 ج / شهر</h3>
+          <div class="muted">مخزون + حجز فودافون كاش + تقارير يومية + QR.</div>
+          <button class="gold-btn" onclick="openSubRequest('basic', 300, 30)">طلب اشتراك (300 ج)</button>
+        </div>
+        <div class="admin-card">
+          <h3>الباقة المتكاملة — 500 ج / شهر</h3>
+          <div class="muted">كل مميزات الـ 300 + مزامنة صفحة فيسبوك.</div>
+          <button class="gold-btn" onclick="openSubRequest('pro', 500, 30)">طلب اشتراك (500 ج)</button>
+        </div>
+        <div class="admin-card" style="border-color:#eab308;">
+          <h3>🏛️ VIP معرض — 950 ج</h3>
+          <div class="muted">
+            • عرض فروع/معارض متعددة + QR مطبوع خاص بكل معرض<br/>
+            • عروض وحجوزات أولوية + تقسيط/عربون مخصص<br/>
+            • صلاحيات فريق عمل / موظفين + إهداءات ودعم مباشر
+          </div>
+          <button class="gold-btn" onclick="openSubRequest('vip', 950, 30)">طلب اشتراك VIP معرض (950 ج)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR المحل (طبيعي على الرابط المباشر) -->
+    <section id="view-qr" class="hidden">
+      <div class="panel">
+        <div class="row no-print" style="justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0 0 4px;">كود QR الطبيعي للمحل</h2>
+            <div class="muted">QR عادي على رابط الموقع المباشر بدون أي إضافات أو باراميترات، عشان يفتح طبيعي في أي متصفح.</div>
+          </div>
+          <button class="primary" onclick="window.print()">طباعة / حفظ PDF</button>
+        </div>
+        <div class="row no-print" style="margin:10px 0;">
+          <input id="qrUrl" style="flex:1; min-width:220px; direction:ltr;" oninput="updateQR(true)" placeholder="اكتب رابط الموقع الطبيعي (مثال: https://example.com)" />
+        </div>
+
+        <div class="qr-card">
+          <h2 id="qrCardStoreName">مخزن ومتجر المحل</h2>
+          <img id="qrImg" alt="QR Code" />
+          <div class="qr-sub">امسح الكود بكاميرا الموبايل لتصفح المكن وقطع الغيار والحجز</div>
+          <div class="qr-slug" id="qrCardLink">https://example.com</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- إضافة صنف -->
+  <div id="addModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">إضافة صنف جديد</h3>
+      <input id="itemName" placeholder="اسم الحاجة (مثال: موتوسيكل / ماكينة / قطعة)" />
+      <input id="itemCat" list="catList" placeholder="الفئة (موتوسيكلات، مكن، قطع غيار، أو اكتب فئة جديدة)" />
+      <datalist id="catList">
+        <option value="موتوسيكلات"></option>
+        <option value="مكن"></option>
+        <option value="قطع غيار"></option>
+        <option value="أخرى"></option>
+      </datalist>
+      <input id="itemCondition" placeholder="الحالة (جديد / مستعمل / استيراد)" />
+      <input id="itemPrice" type="number" min="0" placeholder="السعر" />
+      <input id="itemQty" type="number" min="0" placeholder="العدد المتاح" />
+      <textarea id="itemDesc" rows="2" placeholder="تفاصيل إضافية / كتابة على المنتج..."></textarea>
+      <label class="muted">رفع صور / فيديوهات / أي ملفات من الجهاز:</label>
+      <input id="itemFiles" type="file" multiple />
+      <div class="row" style="justify-content:flex-end;">
+        <button class="ghost" onclick="closeModal('addModal')">إلغاء</button>
+        <button class="primary" onclick="saveItem()">حفظ ونشر</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- طلب اشتراك فودافون كاش -->
+  <div id="subReqModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">طلب اشتراك — فودافون كاش 01007968078</h3>
+      <div id="subReqInfo" class="muted"></div>
+      <input id="subReqPhone" placeholder="رقم تليفونك / محفظتك" />
+      <div class="row" style="justify-content:flex-end;">
+        <button class="ghost" onclick="closeModal('subReqModal')">إلغاء</button>
+        <button class="gold-btn" style="margin-top:0;" onclick="submitSubRequest()">إرسال الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حجز -->
+  <div id="bookModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">حجز بفودافون كاش</h3>
+      <div id="bookInfo" class="muted"></div>
+      <div class="panel" style="margin:0; padding:10px;">حوّل إلى: <strong id="bookVf"></strong></div>
+      <input id="bName" placeholder="اسم الزبون" />
+      <input id="bPhone" placeholder="رقم تليفون الزبون" />
+      <input id="bWallet" placeholder="رقم فودافون كاش المُحوِّل منه (إجباري)" />
+      <input id="bQty" type="number" min="1" value="1" />
+      <div class="row" style="justify-content:flex-end;">
+        <button class="ghost" onclick="closeModal('bookModal')">إلغاء</button>
+        <button class="primary" onclick="submitBook()">تأكيد الحجز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- دخول المالك -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">دخول وضع المالك</h3>
+      <p class="muted" style="margin:0;">كلمة السر الافتراضية: <strong id="loginHintPass">admin123</strong> (تقدر تغيرها من جوه لوحة المالك، وجلسة الدخول بتتحفظ على جهازك)</p>
+      <input id="passInput" type="password" placeholder="كلمة السر" />
+      <div class="row" style="justify-content:flex-end;">
+        <button class="ghost" onclick="closeModal('loginModal')">إلغاء</button>
+        <button class="primary" onclick="loginOwner()">دخول وحفظ الجلسة</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'turbovax_v1';
+    const DEFAULT_PASS = 'admin123';
+    const defaultRenewal = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+
+    let state = {
+      isOwner: false,
+      ownerPass: DEFAULT_PASS,
+      storeName: 'Turbovax',
+      vfNumber: '01007968078',
+      plan: 'basic',
+      subRenewalDate: defaultRenewal,
+      subNotifiedForDate: '',
+      fbPage: '',
+      ringtone: 'ding',
+      customRingtoneName: '',
+      customRingtoneData: '',
+      items: [],
+      orders: [],
+      manualSales: [],
+      notifications: []
+    };
+    let bookingId = null;
+
+    try { const s = localStorage.getItem(KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('مساحة التخزين المحلي ممتلئة (ممكن بسبب حجم ملف الصوت أو الفيديو الكبير). جرّب ملف أصغر.');
+      }
+    };
+    const avail = it => Math.max(0, (it.qty || 0) - (it.reserved || 0));
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    // تشغيل النغمات المتعددة أو النغمة المخصصة من الجهاز
+    function playAlertSound() {
+      const choice = state.ringtone || 'ding';
+      if (choice === 'custom' && state.customRingtoneData) {
+        try {
+          const audio = new Audio(state.customRingtoneData);
+          audio.play().catch(() => alert('اضغط داخل الصفحة مرة أولى للسماح بتشغيل الصوت.'));
+          return;
+        } catch {}
+      }
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const tone = (freq, start, dur, type = 'triangle', vol = 0.25) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + start);
+          gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + start);
+          osc.stop(ctx.currentTime + start + dur);
+        };
+
+        if (choice === 'chime') {
+          tone(523.25, 0, 0.16, 'sine', 0.28);
+          tone(659.25, 0.12, 0.16, 'sine', 0.28);
+          tone(783.99, 0.24, 0.28, 'sine', 0.28);
+        } else if (choice === 'coin') {
+          tone(987.77, 0, 0.12, 'square', 0.14);
+          tone(1318.51, 0.1, 0.32, 'square', 0.14);
+        } else if (choice === 'siren') {
+          tone(920, 0, 0.18, 'sawtooth', 0.18);
+          tone(920, 0.24, 0.18, 'sawtooth', 0.18);
+          tone(1100, 0.48, 0.28, 'sawtooth', 0.18);
+        } else if (choice === 'soft') {
+          tone(660, 0, 0.22, 'sine', 0.2);
+        } else {
+          tone(880, 0, 0.25, 'triangle', 0.25);
+          tone(1174.66, 0.18, 0.35, 'triangle', 0.25);
+        }
+      } catch {}
+    }
+
+    function saveRingtoneChoice() {
+      state.ringtone = document.getElementById('ringtoneSelect').value;
+      save();
+      playAlertSound();
+    }
+
+    function handleCustomRingtoneUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        return alert('حجم ملف الصوت كبير للتخزين المحلي (الأفضل أقل من 3 ميجا في النسخة التجريبية).');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customRingtoneName = file.name;
+        state.customRingtoneData = reader.result;
+        state.ringtone = 'custom';
+        save();
+        renderRingtoneUI();
+        playAlertSound();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomRingtone() {
+      state.customRingtoneName = '';
+      state.customRingtoneData = '';
+      state.ringtone = 'ding';
+      document.getElementById('customRingtoneFile').value = '';
+      save();
+      renderRingtoneUI();
+    }
+
+    function renderRingtoneUI() {
+      const sel = document.getElementById('ringtoneSelect');
+      if (sel) sel.value = state.ringtone || 'ding';
+      const status = document.getElementById('customSoundStatus');
+      const remBtn = document.getElementById('removeCustomRingtoneBtn');
+      if (state.customRingtoneData && state.customRingtoneName) {
+        status.innerHTML = `الملف المحفوظ: <strong style="color:#4ade80;">${esc(state.customRingtoneName)}</strong>`;
+        remBtn.classList.remove('hidden');
+      } else {
+        status.textContent = 'لم يتم اختيار ملف صوت مخصص بعد.';
+        remBtn.classList.add('hidden');
+      }
+    }
+
+    function enableBrowserNotifications() {
+      if (!('Notification' in window)) return alert('المتصفح لا يدعم إشعارات النظام');
+      Notification.requestPermission().then(p => {
+        if (p === 'granted') {
+          new Notification(state.storeName || 'المحل', { body: 'تم تفعيل الإشعارات بنجاح!' });
+          playAlertSound();
+        } else {
+          alert('لم يتم منح إذن الإشعارات');
+        }
+      });
+    }
+
+    function pushNotification(title, body) {
+      state.notifications = state.notifications || [];
+      state.notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 100),
+        title,
+        body,
+        date: new Date().toLocaleString('ar-EG'),
+        read: false
+      });
+      save();
+      playAlertSound();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(title, { body }); } catch {}
+      }
+      updateAlertUI();
+      checkSubscriptionReminder();
+    }
+
+    function updateAlertUI() {
+      const unread = (state.notifications || []).filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      const banner = document.getElementById('ownerAlertBanner');
+      const bannerText = document.getElementById('ownerAlertBannerText');
+      const ownerBtnLabel = document.getElementById('ownerBtnLabel');
+
+      ownerBtnLabel.textContent = state.isOwner ? 'لوحة المالك ✓' : 'وضع المالك';
+
+      if (state.isOwner && unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
+        bannerText.textContent = `عندك (${unread}) إشعار/حجز جديد لسه ما اتقراش — اضغط لعرضه.`;
+        banner.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+        banner.classList.add('hidden');
+      }
+    }
+
+    function markNotifRead(id) {
+      const n = (state.notifications || []).find(x => x.id === id);
+      if (n) n.read = true;
+      save(); updateAlertUI(); renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      (state.notifications || []).forEach(n => n.read = true);
+      save(); updateAlertUI(); renderNotifications();
+    }
+
+    function goToNotifications() {
+      switchView('owner');
+      const el = document.getElementById('notifPanel');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goToSubscriptionSettings() {
+      switchView('owner');
+      const el = document.getElementById('subSettingsBox');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getDaysUntilRenewal() {
+      const target = state.subRenewalDate || defaultRenewal;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const t0 = new Date(todayStr + 'T00:00:00Z').getTime();
+      const t1 = new Date(target + 'T00:00:00Z').getTime();
+      return Math.round((t1 - t0) / 86400000);
+    }
+
+    function getPlanPrice() {
+      return state.plan === 'pro' ? 500 : 300;
+    }
+
+    function checkSubscriptionReminder() {
+      if (!state.subRenewalDate) state.subRenewalDate = defaultRenewal;
+      const days = getDaysUntilRenewal();
+      const banner = document.getElementById('subAlertBanner');
+      const bannerText = document.getElementById('subAlertBannerText');
+      const statusText = document.getElementById('subStatusText');
+      const price = getPlanPrice();
+
+      let msg = '';
+      let showBanner = false;
+      if (days < 0) {
+        msg = `انتهى موعد الاشتراك منذ (${Math.abs(days)}) يوم — المطلوب (${price} ج.م).`;
+        showBanner = true;
+      } else if (days === 0) {
+        msg = `اليوم هو آخر موعد لدفع الاشتراك (${price} ج.م)!`;
+        showBanner = true;
+      } else if (days <= 3) {
+        msg = `باقي (${days}) أيام على موعد دفع الاشتراك (${price} ج.م) بتاريخ ${state.subRenewalDate}.`;
+        showBanner = true;
+      } else {
+        msg = `الاشتراك ساري — باقي (${days}) يوم على التجديد (${state.subRenewalDate} — ${price} ج.م).`;
+      }
+
+      if (statusText) statusText.textContent = msg;
+      if (banner && bannerText) {
+        bannerText.textContent = msg;
+        banner.classList.toggle('hidden', !(state.isOwner && showBanner));
+      }
+
+      if (showBanner && state.subNotifiedForDate !== state.subRenewalDate) {
+        state.subNotifiedForDate = state.subRenewalDate;
+        state.notifications = state.notifications || [];
+        state.notifications.unshift({
+          id: Date.now() + Math.floor(Math.random() * 100),
+          title: 'تنبيه دفع الاشتراك',
+          body: msg,
+          date: new Date().toLocaleString('ar-EG'),
+          read: false
+        });
+        save();
+        updateAlertUI();
+        if (state.isOwner) playAlertSound();
+      }
+    }
+
+    function saveSubscriptionDate() {
+      const inp = document.getElementById('subRenewalDate');
+      if (!inp || !inp.value) return;
+      state.subRenewalDate = inp.value;
+      state.subNotifiedForDate = '';
+      save();
+      checkSubscriptionReminder();
+    }
+
+    function renewSubscription30Days() {
+      const base = state.subRenewalDate && getDaysUntilRenewal() >= 0
+        ? new Date(state.subRenewalDate + 'T00:00:00Z')
+        : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+      base.setUTCDate(base.getUTCDate() + 30);
+      state.subRenewalDate = base.toISOString().slice(0, 10);
+      state.subNotifiedForDate = '';
+      save();
+      const inp = document.getElementById('subRenewalDate');
+      if (inp) inp.value = state.subRenewalDate;
+      checkSubscriptionReminder();
+      alert('تم تجديد الاشتراك 30 يوم إضافية حتى ' + state.subRenewalDate);
+    }
+
+    function getNormalUrl(customBase) {
+      const raw = (customBase && customBase.trim())
+        ? customBase.trim()
+        : (window.location.href.startsWith('http') ? window.location.href : 'https://example.com');
+      return raw.split('?')[0].split('#')[0];
+    }
+
+    function syncHeader() {
+      const name = state.storeName || 'مخزن ومتجر المحل';
+      document.title = name + ' — المتجر والمخزن';
+      document.getElementById('headerStoreName').textContent = name;
+      document.getElementById('qrCardStoreName').textContent = name;
+      const badge = document.getElementById('headerPlanBadge');
+      badge.classList.remove('hidden', 'plan-basic', 'plan-pro');
+      if (state.plan === 'pro') {
+        badge.textContent = 'باقة 500 ج + فيسبوك';
+        badge.classList.add('plan-pro');
+      } else {
+        badge.textContent = 'باقة 300 ج';
+        badge.classList.add('plan-basic');
+      }
+      updateAlertUI();
+    }
+
+    function openOwnerEntry() {
+      if (state.isOwner) return switchView('owner');
+      document.getElementById('loginHintPass').textContent = state.ownerPass || DEFAULT_PASS;
+      document.getElementById('passInput').value = '';
+      document.getElementById('loginModal').classList.add('open');
+    }
+
+    function switchView(v) {
+      if (v === 'owner' && !state.isOwner) return openOwnerEntry();
+      ['shop','offers','owner','qr'].forEach(x => document.getElementById('view-'+x).classList.toggle('hidden', x !== v));
+      if (v === 'owner') renderOwner();
+      if (v === 'qr') updateQR(false);
+    }
+
+    function loginOwner() {
+      const currentPass = state.ownerPass || DEFAULT_PASS;
+      if (document.getElementById('passInput').value === currentPass) {
+        state.ownerPass = currentPass;
+        state.isOwner = true; save(); closeModal('loginModal'); syncHeader(); switchView('owner');
+      } else alert('كلمة السر غلط');
+    }
+
+    function changeOwnerPassword() {
+      const currentPass = state.ownerPass || DEFAULT_PASS;
+      const cur = document.getElementById('curPassInput').value;
+      const next = document.getElementById('newPassInput').value.trim();
+      const conf = document.getElementById('confirmPassInput').value.trim();
+      if (cur !== currentPass) return alert('كلمة السر الحالية غلط');
+      if (next.length < 4) return alert('كلمة السر الجديدة لازم تكون 4 حروف أو أرقام على الأقل');
+      if (next !== conf) return alert('تأكيد كلمة السر مش مطابق');
+      state.ownerPass = next;
+      save();
+      document.getElementById('curPassInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+      alert('تم تغيير كلمة سر وضع المالك بنجاح!');
+    }
+    function logoutOwner() { state.isOwner = false; save(); syncHeader(); switchView('shop'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openAddModal() { document.getElementById('addModal').classList.add('open'); }
+
+    function saveStoreSettings() {
+      state.storeName = document.getElementById('setStoreName').value.trim() || 'مخزن ومتجر المحل';
+      state.vfNumber = document.getElementById('setVfNumber').value.trim();
+      save(); syncHeader(); renderOwner();
+      alert('تم حفظ بيانات المحل!');
+    }
+    function selectPlan(plan) {
+      state.plan = plan;
+      save(); syncHeader(); renderOwner();
+    }
+    function saveFbPage() {
+      state.fbPage = document.getElementById('fbPageName').value.trim();
+      save(); alert(state.fbPage ? 'تم ربط صفحة فيسبوك (محاكاة): ' + state.fbPage : 'اكتب اسم الصفحة أولاً');
+    }
+    function simulateFbImport() {
+      if (state.plan !== 'pro') return;
+      const newName = 'منشور مستورد من فيسبوك #' + Math.floor(Math.random() * 900 + 100);
+      state.items.unshift({
+        id: Date.now(), name: newName, cat: 'مكن', condition: 'استيراد',
+        price: 0, qty: 1, reserved: 0,
+        desc: 'تم سحبه تلقائياً من صفحة فيسبوك (' + (state.fbPage || 'الصفحة المربوطة') + ') — جاهز للتسعير وتحديد الكمية.',
+        fbSynced: true, files: []
+      });
+      pushNotification('سحب منشور من فيسبوك', `تم استيراد "${newName}" إلى المتجر.`);
+      renderShop(); renderOwner();
+    }
+
+    function readFilesAsDataUrls(fileList) {
+      return Promise.all([...fileList].map(file => new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res({ name: file.name, type: file.type, url: r.result });
+        r.readAsDataURL(file);
+      })));
+    }
+
+    async function saveItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const cat = document.getElementById('itemCat').value.trim() || 'أخرى';
+      const condition = document.getElementById('itemCondition').value.trim();
+      const price = Number(document.getElementById('itemPrice').value) || 0;
+      const qty = parseInt(document.getElementById('itemQty').value, 10) || 0;
+      const desc = document.getElementById('itemDesc').value.trim();
+      const files = await readFilesAsDataUrls(document.getElementById('itemFiles').files);
+      if (!name) return alert('اكتب اسم الحاجة');
+
+      const fbSynced = state.plan === 'pro';
+      state.items.unshift({ id: Date.now(), name, cat, condition, price, qty, reserved: 0, desc, fbSynced, files });
+      save();
+      ['itemName','itemCat','itemCondition','itemPrice','itemQty','itemDesc','itemFiles'].forEach(id => document.getElementById(id).value = '');
+      closeModal('addModal');
+      renderShop();
+      if (state.isOwner) renderOwner();
+      if (fbSynced) alert('تم الحفظ في التطبيق والنشر التلقائي على فيسبوك (محاكاة باقة 500)!');
+    }
+
+    function renderShop() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('catFilter').value;
+      const cats = [...new Set(['موتوسيكلات','مكن','قطع غيار','أخرى', ...state.items.map(i => i.cat)])];
+      const sel = document.getElementById('catFilter');
+      const cur = sel.value;
+      sel.innerHTML = `<option value="all">كل الفئات</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      sel.value = cats.includes(cur) || cur === 'all' ? cur : 'all';
+
+      const list = state.items.filter(i => (cat === 'all' || i.cat === cat) && (!q || i.name.toLowerCase().includes(q) || (i.desc||'').toLowerCase().includes(q)));
+      document.getElementById('shopGrid').innerHTML = list.map(i => {
+        const a = avail(i);
+        const mediaHtml = (i.files || []).map(f => {
+          if (f.type.startsWith('image/')) return `<img src="${f.url}" alt="${esc(f.name)}" />`;
+          if (f.type.startsWith('video/')) return `<video src="${f.url}" controls></video>`;
+          return `<div class="muted">ملف مرفق: <a href="${f.url}" download="${esc(f.name)}" style="color:#38bdf8;">${esc(f.name)}</a></div>`;
+        }).join('');
+        return `
+          <div class="card">
+            <div class="media-box">${mediaHtml}</div>
+            <div class="row" style="justify-content:space-between;">
+              <div class="row">
+                <span class="badge">${esc(i.cat)}</span>
+                ${i.fbSynced ? '<span class="badge fb">فيسبوك ✓</span>' : ''}
+              </div>
+              <span class="badge ${a === 0 ? 'out' : 'ok'}">${a === 0 ? 'تم النفاذ' : 'متاح: ' + a}</span>
+            </div>
+            <h3 style="margin:0;">${esc(i.name)}</h3>
+            ${i.condition ? `<div class="muted">الحالة: ${esc(i.condition)}</div>` : ''}
+            ${i.desc ? `<div class="muted">${esc(i.desc)}</div>` : ''}
+            <div class="price">${Number(i.price).toLocaleString()} ج.م</div>
+            <button class="primary" ${a === 0 ? 'disabled style="opacity:.5;"' : ''} onclick="openBook(${i.id})">${a === 0 ? 'تم النفاذ' : 'حجز بفودافون كاش'}</button>
+          </div>
+        `;
+      }).join('') || '<div class="muted">لا توجد أصناف بعد. ادخل وضع المالك لإضافة أول صنف.</div>';
+    }
+
+    function openBook(id) {
+      const it = state.items.find(x => x.id === id);
+      if (!it || avail(it) <= 0) return;
+      bookingId = id;
+      document.getElementById('bookInfo').textContent = `${it.name} — المتاح: ${avail(it)} — السعر: ${it.price} ج.م`;
+      document.getElementById('bookVf').textContent = state.vfNumber || '01007968078';
+      document.getElementById('bQty').max = avail(it);
+      document.getElementById('bQty').value = 1;
+      document.getElementById('bookModal').classList.add('open');
+    }
+
+    function submitBook() {
+      const it = state.items.find(x => x.id === bookingId);
+      const name = document.getElementById('bName').value.trim();
+      const phone = document.getElementById('bPhone').value.trim();
+      const wallet = document.getElementById('bWallet').value.trim();
+      const qty = parseInt(document.getElementById('bQty').value, 10) || 1;
+      if (!it || !name || !phone || !wallet) return alert('الاسم والتليفون ورقم فودافون كاش المُحوِّل منه إجباري');
+      if (qty > avail(it)) return alert('الكمية أكبر من المتاح');
+      it.reserved = (it.reserved || 0) + qty;
+      const now = new Date();
+      const total = it.price * qty;
+      state.orders.unshift({ id: Date.now(), date: now.toLocaleString('ar-EG'), day: now.toISOString().slice(0,10), itemId: it.id, itemName: it.name, price: it.price, qty, total, phone, wallet, status: 'pending' });
+      pushNotification('حجز جديد بفودافون كاش', `${name} حجز (${qty}) × ${it.name} بـ ${total} ج.م — من محفظة ${wallet}`);
+      closeModal('bookModal'); renderShop();
+      alert('تم تسجيل الحجز وإرسال تنبيه فوري للمالك!');
+    }
+
+    function renderNotifications() {
+      const list = state.notifications || [];
+      document.getElementById('notifList').innerHTML = list.length
+        ? list.map(n => `
+            <div class="notif-item ${n.read ? '' : 'unread'}">
+              <div>
+                <div class="row">
+                  ${n.read ? '' : '<span class="badge unread">جديد</span>'}
+                  <strong>${esc(n.title)}</strong>
+                </div>
+                <div class="muted" style="margin-top:4px;">${esc(n.body)}</div>
+                <div class="muted" style="font-size:.78rem;">${esc(n.date)}</div>
+              </div>
+              ${n.read ? '<span class="muted">مقروء</span>' : `<button class="primary" onclick="markNotifRead(${n.id})">تمت القراءة</button>`}
+            </div>
+          `).join('')
+        : '<div class="muted">لا توجد إشعارات حتى الآن.</div>';
+    }
+
+    function renderOwner() {
+      document.getElementById('ownerStoreTitle').textContent = state.storeName || 'المحل';
+      document.getElementById('setStoreName').value = state.storeName || '';
+      document.getElementById('setVfNumber').value = state.vfNumber || '';
+      document.getElementById('fbPageName').value = state.fbPage || '';
+      const subInp = document.getElementById('subRenewalDate');
+      if (subInp) subInp.value = state.subRenewalDate || defaultRenewal;
+      checkSubscriptionReminder();
+
+      document.getElementById('planBasicBox').classList.toggle('active', state.plan !== 'pro');
+      document.getElementById('planProBox').classList.toggle('active', state.plan === 'pro');
+      document.getElementById('fbLocked').classList.toggle('hidden', state.plan === 'pro');
+      document.getElementById('fbUnlocked').classList.toggle('hidden', state.plan !== 'pro');
+
+      renderRingtoneUI();
+      renderNotifications();
+
+      document.getElementById('manualItem').innerHTML = state.items.map(i => `<option value="${i.id}">${esc(i.name)} (الرصيد: ${i.qty})</option>`).join('');
+      document.getElementById('ordersBody').innerHTML = state.orders.map(o => `
+        <tr>
+          <td>${esc(o.date)}</td><td>${esc(o.itemName)}</td><td>${o.qty}</td><td>${o.total.toLocaleString()}</td>
+          <td>${esc(o.phone)}</td><td><strong>${esc(o.wallet)}</strong></td>
+          <td>${o.status === 'confirmed' ? 'تم البيع' : o.status === 'cancelled' ? 'ملغي' : 'معلق'}</td>
+          <td>${o.status === 'pending' ? `<button class="primary" onclick="confirmOrder(${o.id})">تم البيع</button> <button class="danger" onclick="cancelOrder(${o.id})">إلغاء</button>` : '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="muted">لا توجد حجوزات</td></tr>';
+      const repInp = document.getElementById('reportDate');
+      if (repInp && !repInp.value) repInp.value = new Date().toISOString().slice(0,10);
+      renderReport();
+    }
+
+    function confirmOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      const it = state.items.find(x => x.id === o.itemId);
+      if (!o || o.status !== 'pending') return;
+      if (it) { it.reserved = Math.max(0, (it.reserved||0) - o.qty); it.qty = Math.max(0, (it.qty||0) - o.qty); }
+      o.status = 'confirmed'; o.confDay = new Date().toISOString().slice(0,10);
+      save(); renderOwner(); renderShop();
+    }
+    function cancelOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      const it = state.items.find(x => x.id === o.itemId);
+      if (!o || o.status !== 'pending') return;
+      if (it) it.reserved = Math.max(0, (it.reserved||0) - o.qty);
+      o.status = 'cancelled'; save(); renderOwner(); renderShop();
+    }
+    function manualDeduct() {
+      const id = parseInt(document.getElementById('manualItem').value, 10);
+      const qty = parseInt(document.getElementById('manualQty').value, 10) || 1;
+      const note = document.getElementById('manualNote').value.trim();
+      const it = state.items.find(x => x.id === id);
+      if (!it || qty > it.qty) return alert('الكمية غير متاحة');
+      it.qty -= qty;
+      state.manualSales.unshift({ id: Date.now(), day: new Date().toISOString().slice(0,10), itemName: it.name, price: it.price, qty, total: it.price * qty, note });
+      save(); renderOwner(); renderShop();
+    }
+    function setReportToday() {
+      const repInp = document.getElementById('reportDate');
+      if (repInp) repInp.value = new Date().toISOString().slice(0,10);
+      renderReport();
+    }
+    function renderReport() {
+      const repInp = document.getElementById('reportDate');
+      const selectedDay = (repInp && repInp.value) ? repInp.value : new Date().toISOString().slice(0,10);
+      const confirmedOrders = state.orders.filter(o => o.status === 'confirmed' && (o.confDay || o.day) === selectedDay);
+      const manualRows = state.manualSales.filter(m => m.day === selectedDay);
+      const rows = [...confirmedOrders, ...manualRows];
+      const sum = rows.reduce((a, b) => a + b.total, 0);
+      document.getElementById('dailyReport').innerHTML = rows.length
+        ? `<ul>${rows.map(r => `<li>${esc(r.itemName)} — العدد: ${r.qty} × ${r.price} = <strong>${r.total} ج.م</strong>${r.note ? ' <span class="muted">(' + esc(r.note) + ')</span>' : ''}</li>`).join('')}</ul><div class="price">إجمالي يوم ${esc(selectedDay)}: ${sum.toLocaleString()} ج.م</div>`
+        : `<div class="muted">لا توجد مبيعات مؤكدة في يوم ${esc(selectedDay)}.</div>`;
+    }
+    function updateQR(fromInput) {
+      const inp = document.getElementById('qrUrl');
+      if (!fromInput && !inp.value) {
+        inp.value = window.location.href.startsWith('http') ? window.location.href.split('?')[0].split('#')[0] : 'https://example.com';
+      }
+      const normalUrl = getNormalUrl(inp.value);
+      document.getElementById('qrCardStoreName').textContent = state.storeName || 'مخزن ومتجر المحل';
+      document.getElementById('qrCardLink').textContent = normalUrl;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(normalUrl)}`;
+    }
+
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBanner')?.classList.remove('hidden');
+    });
+
+    function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+      } else {
+        alert('لتثبيت Turbovax بالشعار والاسم: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
+      }
+    }
+
+    function dismissInstallBanner() {
+      document.getElementById('installBanner')?.classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+
+    const VF_DEFAULT = '01007968078';
+    let pendingSub = { plan: 'basic', price: 300, days: 30 };
+    state.workerUrl = state.workerUrl || '';
+    state.adminKey = state.adminKey || '';
+    state.subRequests = state.subRequests || [];
+
+    function openSubRequest(plan, price, days) {
+      pendingSub = { plan, price, days };
+      document.getElementById('subReqInfo').textContent = `الباقة: ${plan} — السعر: ${price} ج — المدة: ${days} يوم — التحويل إلى: ${VF_DEFAULT}`;
+      document.getElementById('subReqPhone').value = '';
+      document.getElementById('subReqModal').classList.add('open');
+    }
+
+    async function submitSubRequest() {
+      const phone = document.getElementById('subReqPhone').value.trim();
+      if (!phone) return alert('اكتب رقم التليفون');
+      const payload = { phone, plan: pendingSub.plan, price: pendingSub.price, days: pendingSub.days, vf_target: VF_DEFAULT, is_gift: false };
+      state.subRequests.unshift({ id: Date.now(), ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
+      save();
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+        } catch {}
+      }
+      closeModal('subReqModal');
+      alert('تم إرسال طلب الاشتراك على 01007968078!');
+    }
+
+    async function saveAndRefreshSubscriptions() {
+      state.workerUrl = document.getElementById('adminWorkerUrl').value.trim();
+      state.adminKey = document.getElementById('adminSecretKey').value;
+      save();
+      if (state.workerUrl) {
+        try {
+          const r = await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+            headers: state.adminKey ? { 'X-Admin-Key': state.adminKey } : {}
+          });
+          const data = await r.json();
+          if (data.ok && Array.isArray(data.requests)) state.subRequests = data.requests;
+        } catch {}
+      }
+      renderSubRequests();
+    }
+
+    async function sendGiftSubscription() {
+      const phone = document.getElementById('giftPhone').value.trim();
+      const plan = document.getElementById('giftPlan').value;
+      const days = Math.max(1, parseInt(document.getElementById('giftDays').value, 10) || 30);
+      const price = plan === 'vip' ? 950 : plan === 'pro' ? 500 : 300;
+      if (!phone) return alert('اكتب رقم العميل');
+      const payload = { phone, plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
+      state.subRequests.unshift({ id: Date.now(), ...payload, status: 'gifted', created_at: new Date().toLocaleString('ar-EG') });
+      save();
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+        } catch {}
+      }
+      renderSubRequests();
+      alert('تم إهداء الاشتراك بنجاح!');
+    }
+
+    function renderSubRequests() {
+      const wInp = document.getElementById('adminWorkerUrl');
+      const kInp = document.getElementById('adminSecretKey');
+      if (wInp) wInp.value = state.workerUrl || '';
+      if (kInp) kInp.value = state.adminKey || '';
+      const list = state.subRequests || [];
+      const st = document.getElementById('subRequestsStatus');
+      const box = document.getElementById('subRequestsList');
+      if (!list.length) {
+        if (st) st.textContent = 'مفيش طلبات جديدة ✓';
+        if (box) box.innerHTML = '';
+        return;
+      }
+      if (st) st.textContent = `عدد الطلبات: ${list.length}`;
+      if (box) {
+        box.innerHTML = list.map(r => `
+          <div class="notif-item">
+            <div><strong>${esc(r.phone)}</strong> — ${esc(r.plan || r.plan_label || '')} (${r.days} يوم) — <span class="badge">${esc(r.status)}</span></div>
+            <div class="row">
+              <button class="primary" onclick="updateSubStatus(${r.id}, 'approved')">قبول</button>
+              <button class="danger" onclick="updateSubStatus(${r.id}, 'rejected')">رفض</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      async function updateSubStatus(id, status) {
+        const row = (state.subRequests || []).find(x => x.id === id);
+        if (row) row.status = status;
+        save();
+        if (state.workerUrl) {
+          try {
+            await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(state.adminKey ? { 'X-Admin-Key': state.adminKey } : {})
+              },
+              body: JSON.stringify({ id, status })
+            });
+          } catch {}
+        }
+        renderSubRequests();
+      }
+    }
+
+    renderSubRequests();
+    syncHeader();
+    renderShop();
+  </script>
+</body>
+</html>
