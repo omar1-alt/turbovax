@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Turbovax",
   "short_name": "Turbovax",
   "start_url": "./",
@@ -10,8 +11,8 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "turbovax-logo.png",
-      "sizes": "1024x1024",
+      "src": "./turbovax-logo.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }

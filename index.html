@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Turbovax</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="turbovax-logo.png" />
-  <link rel="apple-touch-icon" href="turbovax-logo.png" />
+  <link rel="icon" type="image/png" href="./turbovax-logo.png" />
+  <link rel="apple-touch-icon" href="./turbovax-logo.png" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Turbovax" />
@@ -153,6 +153,38 @@
       justify-content: space-between;
       align-items: center;
     }
+    .site-footer {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding: 14px 16px 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .footer-t {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #eab308;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+    }
     @media print {
       header, .toolbar, .no-print, .alert-banner { display: none !important; }
       body { background: #fff; color: #000; }
@@ -164,7 +196,7 @@
 <body>
   <header>
     <div class="brand">
-      <img id="headerLogoImg" class="brand-logo" src="turbovax-logo.png" alt="Turbovax" />
+      <img id="headerLogoImg" class="brand-logo" src="./turbovax-logo.png" alt="Turbovax" />
       <div>
         <strong id="headerStoreName">Turbovax</strong>
         <span id="headerPlanBadge" class="plan-badge plan-basic">باقة 300 ج</span>
@@ -184,7 +216,7 @@
 
     <div id="installBanner" class="install-bar no-print">
     <div class="row">
-      <img id="bannerLogoImg" class="brand-logo" src="turbovax-logo.png" alt="Turbovax" />
+      <img id="bannerLogoImg" class="brand-logo" src="./turbovax-logo.png" alt="Turbovax" />
       <div>
         <strong>تثبيت <span id="installAppName">Turbovax</span></strong>
         <div class="muted" style="color:#d1fae5;">اضغط تثبيت لإضافته بالشعار والاسم.</div>
@@ -517,6 +549,19 @@
       <div class="row" style="justify-content:flex-end;">
         <button class="ghost" onclick="closeModal('bookModal')">إلغاء</button>
         <button class="primary" onclick="submitBook()">تأكيد الحجز</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تأكيد تثبيت التطبيق بدون حساب -->
+  <div id="installConfirmModal" class="modal-backdrop">
+    <div class="modal" style="text-align:center;">
+      <img src="./turbovax-logo.png" alt="Turbovax" style="width:76px;height:76px;border-radius:18px;margin:0 auto;" />
+      <h3 style="margin:6px 0 0;">تثبيت Turbovax</h3>
+      <div class="muted">هل تريد تثبيت التطبيق باسم <strong>Turbovax</strong> على جهازك؟</div>
+      <div class="row" style="justify-content:center;margin-top:8px;">
+        <button class="primary" onclick="confirmInstallNow()">موافق</button>
+        <button class="ghost" onclick="closeModal('installConfirmModal')">إلغاء</button>
       </div>
     </div>
   </div>
@@ -1110,10 +1155,23 @@
       document.getElementById('installBanner')?.classList.remove('hidden');
     });
 
-    function triggerInstallApp() {
+    async function triggerInstallApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+        try { await deferredInstallPrompt.userChoice; } catch {}
+        deferredInstallPrompt = null;
+        return;
+      }
+      // Fallback: open install confirmation modal with app name & T+gear logo (no account/SW errors)
+      const modal = document.getElementById('installConfirmModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function confirmInstallNow() {
+      closeModal('installConfirmModal');
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt = null;
       }
     }
 
@@ -1121,9 +1179,9 @@
       document.getElementById('installBanner')?.classList.add('hidden');
     }
 
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
       });
     }
 
@@ -1244,5 +1302,12 @@
     syncHeader();
     renderShop();
   </script>
+  <footer class="site-footer no-print">
+    <div class="footer-brand">
+      <img src="./turbovax-logo.png" alt="Turbovax" style="width:28px;height:28px;border-radius:7px;object-fit:cover;border:1px solid #eab308;" />
+      <span>Turbovax — نظام إدارة ومتجر المعرض</span>
+    </div>
+    <div>فودافون كاش: <strong style="color:#facc15;">01007968078</strong></div>
+  </footer>
 </body>
 </html>
