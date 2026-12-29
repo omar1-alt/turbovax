@@ -1,5 +1,5 @@
-const CACHE_NAME = 'turbovax-race-v2';
-const ASSETS = ['./', './index.html', './manifest.json', './turbovax-logo.png'];
+const CACHE_NAME = 'turbovax-zero404-v4';
+const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).catch(() => {}));
