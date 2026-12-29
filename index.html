@@ -94,7 +94,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: url('turbovax-logo.png') center/520px no-repeat;
+      background: none;
       opacity: 0.05;
       pointer-events: none;
       z-index: 0;
@@ -396,7 +396,7 @@
       </div>
 
       <!-- سجل الحجوزات -->
-      <div class="panel" style="overflow:auto;">
+      <div class="panel hidden" style="overflow:auto;">
         <h3 style="margin:0 0 10px;">🧾 سجل الحجوزات (مرتب بالتاريخ)</h3>
         <table>
           <thead>
@@ -966,7 +966,7 @@
             ${i.condition ? `<div class="muted">الحالة: ${esc(i.condition)}</div>` : ''}
             ${i.desc ? `<div class="muted">${esc(i.desc)}</div>` : ''}
             <div class="price">${Number(i.price).toLocaleString()} ج.م</div>
-            <button class="primary" ${a === 0 ? 'disabled style="opacity:.5;"' : ''} onclick="openBook(${i.id})">${a === 0 ? 'تم النفاذ' : 'حجز بفودافون كاش'}</button>
+            <span class="muted">متاح في المعرض</span>
           </div>
         `;
       }).join('') || '<div class="muted">لا توجد أصناف بعد. ادخل وضع المالك لإضافة أول صنف.</div>';
@@ -1114,8 +1114,6 @@
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
-      } else {
-        alert('لتثبيت Turbovax بالشعار والاسم: من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');
       }
     }
 
