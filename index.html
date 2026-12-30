@@ -772,8 +772,9 @@
       }
     }
 
+    const PLATFORM_ADMIN_SLUG = 'turbovax-platform-admin';
     function isPlatformAdmin() {
-      return !!(state.isOwner && state.storeSlug === 'turbovax');
+      return !!(state.isOwner && state.isPlatformAdmin === true && state.storeSlug === PLATFORM_ADMIN_SLUG);
     }
 
     function getActiveNotifList() {
@@ -1040,9 +1041,12 @@
 
     function loginOwner() {
       const currentPass = state.ownerPass || DEFAULT_PASS;
-      if (document.getElementById('passInput').value === currentPass) {
+      const entered = document.getElementById('passInput').value;
+      if (entered === currentPass) {
         state.ownerPass = currentPass;
-        state.isOwner = true; save(); closeModal('loginModal'); syncHeader(); switchView('owner');
+        state.isOwner = true;
+        if (state.storeSlug !== PLATFORM_ADMIN_SLUG) state.isPlatformAdmin = false;
+        save(); closeModal('loginModal'); syncHeader(); switchView('owner');
       } else alert('كلمة السر غلط');
     }
 
@@ -1230,7 +1234,12 @@
       const box = document.getElementById('ownerSecurityBox');
       const ul = document.getElementById('ownerSecurityList');
       const adminPanel = document.getElementById('adminCentralPanel');
-      if (adminPanel) adminPanel.classList.toggle('hidden', !isPlatformAdmin());
+      if (adminPanel) {
+        const showAdmin = isPlatformAdmin();
+        adminPanel.classList.toggle('hidden', !showAdmin);
+        if (!showAdmin) adminPanel.style.display = 'none';
+        else adminPanel.style.display = '';
+      }
       if (!box || !ul) return;
       const warnings = [];
       if ((state.ownerPass || DEFAULT_PASS) === DEFAULT_PASS) {
@@ -1566,6 +1575,14 @@
     }
 
     function renderSubRequests() {
+      if (!isPlatformAdmin()) {
+        const adminPanel = document.getElementById('adminCentralPanel');
+        if (adminPanel) {
+          adminPanel.classList.add('hidden');
+          adminPanel.style.display = 'none';
+        }
+        return;
+      }
       const wInp = document.getElementById('adminWorkerUrl');
       const kInp = document.getElementById('adminSecretKey');
       if (wInp) wInp.value = state.workerUrl || '';
