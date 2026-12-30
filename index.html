@@ -252,24 +252,19 @@
       </div>
     </div>
     <div class="row">
-      <button class="ghost" onclick="switchView('shop')">واجهة الزبون</button>
-      <button class="warn notif-btn" onclick="openOwnerEntry()">
-        <span id="ownerBtnLabel">وضع المالك</span>
+      <button id="ownerNavBtn" class="warn notif-btn hidden" onclick="openOwnerEntry()">
+        <span id="ownerBtnLabel">لوحة المالك</span>
         <span id="notifBadge" class="notif-count hidden">0</span>
       </button>
       <button id="headerLogoutBtn" class="danger hidden" onclick="logoutOwner()">خروج</button>
-      <button class="primary" onclick="triggerInstallApp()">تثبيت</button>
-      <button class="ghost" onclick="switchView('qr')">QR المحل</button>
+      <button id="installHeaderBtn" class="primary" onclick="triggerInstallApp()">تثبيت</button>
     </div>
   </header>
 
-    <div id="installBanner" class="install-bar no-print">
-    <div class="row">
-      <img id="bannerLogoImg" class="brand-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+" alt="Turbovax"  onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+';" />
-      <div>
-        <strong>تثبيت <span id="installAppName">Turbovax</span></strong>
-        <div class="muted" style="color:#d1fae5;">اضغط تثبيت لإضافته بالشعار والاسم.</div>
-      </div>
+    <div id="installBanner" class="install-bar hidden no-print">
+    <div>
+      <strong>تثبيت <span id="installAppName">المتجر</span></strong>
+      <div id="installBannerHint" class="muted" style="color:#d1fae5;">إضافة المتجر إلى الشاشة الرئيسية للوصول السريع.</div>
     </div>
     <div class="row">
       <button class="primary" onclick="triggerInstallApp()">تثبيت</button>
@@ -334,6 +329,7 @@
         <div class="row">
           <button id="ownerTrialPill" class="trial-pill hidden" onclick="startOrManageTrial()">بدء التجربة (3 أيام)</button>
           <button class="primary" onclick="openAddModal()">+ إضافة صنف</button>
+          <button class="blue" onclick="triggerOwnerInstall()">📲 تثبيت نسخة المالك</button>
           <button class="blue" onclick="openModal('ringtoneModal')">🎵 الرنة والتنبيهات</button>
           <button class="warn" onclick="openModal('plansModal')">💳 الباقات والاشتراك</button>
           <button class="ghost" onclick="logoutOwner()">تسجيل خروج</button>
@@ -361,27 +357,7 @@
         <div id="notifList"></div>
       </div>
 
-      <!-- لوحة الأدمن المركزي (طلبات الاشتراك والهدايا فقط) -->
-      <div id="adminCentralPanel" class="panel" style="border-color:#eab308;">
-        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <div>
-            <h3 style="margin:0;">🛡️ صندوق الأدمن المركزي (طلبات الاشتراك والهدايا)</h3>
-            <div class="muted">يظهر هنا طلبات الاشتراك/التجديد والإهداءات فقط — لا تظهر لأصحاب المحلات.</div>
-          </div>
-          <span id="subRequestsStatus" class="badge">مفيش طلبات جديدة ✓</span>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
-          <input id="giftPhone" placeholder="رقم هاتف/محفظة المحل للإهداء" style="flex:1; min-width:180px;" />
-          <select id="giftPlan">
-            <option value="basic">الأساسية (300 ج)</option>
-            <option value="pro">المتكاملة (500 ج)</option>
-            <option value="vip">VIP معرض (950 ج)</option>
-          </select>
-          <input id="giftDays" type="number" min="1" value="30" style="width:90px;" />
-          <button class="warn" onclick="sendGiftSubscription()">🎁 إرسال هدية</button>
-        </div>
-        <div id="subRequestsList"></div>
-      </div>
+
       <!-- إعدادات المحل -->
       <div class="panel">
         <h3 style="margin:0 0 10px;">🏪 بيانات المحل</h3>
@@ -574,8 +550,8 @@
   <div id="installConfirmModal" class="modal-backdrop">
     <div class="modal" style="text-align:center;">
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+" alt="Turbovax" style="width:76px;height:76px;border-radius:18px;margin:0 auto;"  onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+';" />
-      <h3 style="margin:6px 0 0;">تثبيت Turbovax</h3>
-      <div class="muted">تقدر تغيّر اسم المحل من «بيانات المحل» قبل التثبيت، وهيظهر للناس بالاسم والـ QR الخاص بيه. (لو لم تظهر نافذة التثبيت تلقائياً، افتح الرابط في Chrome واضغط القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية»)</div>
+      <h3 style="margin:6px 0 0;">تثبيت المتجر</h3>
+      <div id="installModalText" class="muted">لو كنت فاتح الرابط من واتساب أو فيسبوك، افتحه في Chrome عشان التثبيت يشتغل كـ تطبيق.</div>
       <div class="row" style="justify-content:center;margin-top:8px;">
         <button class="primary" onclick="confirmInstallNow()">موافق</button>
         <button class="ghost" onclick="closeModal('installConfirmModal')">إلغاء</button>
@@ -597,8 +573,8 @@
   </div>
 
   <script>
-    const KEY = 'turbovax_clean_v1';
-    const STORES_KEY = 'turbovax_stores_clean_v1';
+    const KEY = 'turbovax_fresh_v2';
+    const STORES_KEY = 'turbovax_stores_fresh_v2';
     const DEFAULT_PASS = 'admin123';
     const defaultRenewal = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
@@ -635,12 +611,17 @@
       if (rawStores) storesRegistry = JSON.parse(rawStores) || {};
     } catch {}
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedStoreSlug = urlParams.get('store') ? slugifyStore(urlParams.get('store')) : '';
+    const isOwnerRouteRequested = urlParams.get('owner') === '1' || window.location.hash === '#owner';
+
     let state = {
       isOwner: false,
       activeOwnerSlug: '',
       ownerPass: DEFAULT_PASS,
-      storeSlug: 'turbovax',
-      storeName: 'Turbovax',
+      storeSlug: requestedStoreSlug || 'store',
+      storeName: requestedStoreSlug ? ('متجر ' + requestedStoreSlug) : 'المتجر',
+      storeExists: !requestedStoreSlug,
       vfNumber: '',
       plan: 'none',
       isPaidPlan: false,
@@ -665,8 +646,27 @@
     let bookingId = null;
 
     try {
-      const s = localStorage.getItem(KEY);
-      if (s) state = { ...state, ...JSON.parse(s) };
+      if (requestedStoreSlug) {
+        const found = storesRegistry[requestedStoreSlug];
+        if (found) {
+          state = { ...state, ...found, storeSlug: requestedStoreSlug, storeExists: true, isOwner: false };
+        } else {
+          state.storeSlug = requestedStoreSlug;
+          state.storeName = 'متجر غير منشور';
+          state.storeExists = false;
+          state.items = [];
+          state.vfNumber = '';
+          state.isOwner = false;
+        }
+      } else if (isOwnerRouteRequested) {
+        const s = localStorage.getItem(KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          const slug = slugifyStore(parsed.storeSlug || 'store');
+          const reg = storesRegistry[slug];
+          state = { ...state, ...(reg || parsed), storeSlug: slug, storeExists: true, isOwner: false };
+        }
+      }
     } catch {}
 
 
@@ -774,9 +774,7 @@
     }
 
     const PLATFORM_ADMIN_SLUG = 'turbovax-platform-admin';
-    function isPlatformAdmin() {
-      return !!(state.isOwner && state.isPlatformAdmin === true && state.storeSlug === PLATFORM_ADMIN_SLUG);
-    }
+    function isPlatformAdmin() { return false; }
 
     function getActiveNotifList() {
       state.ownerNotifications = state.ownerNotifications || [];
@@ -1019,6 +1017,8 @@
         badge.textContent = tInfo.label;
         badge.classList.add('plan-basic');
       }
+      const ownerNav = document.getElementById('ownerNavBtn');
+      if (ownerNav) ownerNav.classList.toggle('hidden', !state.isOwner);
       const hLogout = document.getElementById('headerLogoutBtn');
       if (hLogout) hLogout.classList.toggle('hidden', !state.isOwner);
       syncTrialUI();
@@ -1157,6 +1157,10 @@
       sel.value = cats.includes(cur) || cur === 'all' ? cur : 'all';
 
       const list = state.items.filter(i => (cat === 'all' || i.cat === cat) && (!q || i.name.toLowerCase().includes(q) || (i.desc||'').toLowerCase().includes(q)));
+      if (requestedStoreSlug && !state.storeExists) {
+        document.getElementById('shopGrid').innerHTML = '<div class="panel"><strong>هذا المتجر غير متاح أو لم يُنشر بعد على هذا الجهاز.</strong><div class="muted" style="margin-top:6px;">تأكد من رابط أو QR المحل الصحيح.</div></div>';
+        return;
+      }
       document.getElementById('shopGrid').innerHTML = list.map(i => {
         const a = avail(i);
         const mediaHtml = (i.files || []).map(f => {
@@ -1641,10 +1645,20 @@
       }
     }
 
-    renderSubRequests();
+    const ua = navigator.userAgent || '';
+    const isInAppBrowser = /(FBAN|FBAV|Instagram|WhatsApp|TikTok|Line|Snapchat)/i.test(ua);
+    if (isInAppBrowser) {
+      const hint = document.getElementById('installBannerHint');
+      if (hint) hint.textContent = 'للتثبيت كـ تطبيق، افتح الرابط في Chrome.';
+      document.getElementById('installBanner')?.classList.remove('hidden');
+    }
     syncHeader();
     renderShop();
-    if (state.isOwner) switchView('owner');
+    if (isOwnerRouteRequested && !state.isOwner) {
+      openOwnerEntry();
+    } else if (state.isOwner) {
+      switchView('owner');
+    }
   </script>
   
 
@@ -1705,6 +1719,91 @@
           <div class="muted">فروع متعددة + أولوية + دعم مباشر.</div>
           <button class="gold-btn" onclick="event.stopPropagation(); openSubRequest('vip', 950, 30)">اشتراك 950 ج</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+    <script>
+      function getOwnerDirectUrl() {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const slug = encodeURIComponent(state.storeSlug || 'store');
+        if (!base.startsWith('http')) return `?store=${slug}&owner=1`;
+        return `${base}?store=${slug}&owner=1`;
+      }
+
+      function triggerOwnerInstall() {
+        const url = getOwnerDirectUrl();
+        const inp = document.getElementById('ownerDirectLinkInput');
+        if (inp) inp.value = url;
+        openModal('ownerInstallModal');
+      }
+
+      function copyOwnerDirectLink() {
+        const url = getOwnerDirectUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => alert('تم نسخ رابط المالك!')).catch(() => prompt('انسخ الرابط:', url));
+        } else {
+          prompt('انسخ الرابط:', url);
+        }
+      }
+
+      function openOwnerDirectTab() {
+        const url = getOwnerDirectUrl();
+        window.open(url, '_blank', 'noopener');
+      }
+
+      (function() {
+        const params = new URLSearchParams(window.location.search);
+        const store = params.get('store');
+        const ownerMode = params.get('owner') === '1' || window.location.hash === '#owner';
+        const qs = new URLSearchParams();
+        if (store) qs.set('store', store);
+        if (ownerMode) qs.set('owner', '1');
+        const startUrl = qs.toString() ? ('./?' + qs.toString()) : './';
+        const link = document.getElementById('pwaManifestLink');
+        if (!link) return;
+        const manifest = {
+          id: startUrl,
+          name: ownerMode ? 'Turbovax — المالك' : 'Turbovax',
+          short_name: ownerMode ? 'مالك المحل' : 'Turbovax',
+          start_url: startUrl,
+          scope: './',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          dir: 'rtl',
+          lang: 'ar',
+          icons: [{
+            src: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxIiByeD0iMTEyIiBmaWxsPSIjMGYxNzJhIi8+PHRleHQgeD0iMjU2IiB5PSIzMzAiIGZvbnQtc2l6ZT0iMjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZWFiMzA4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+VDwvdGV4dD48L3N2Zz4=",
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }]
+        };
+        link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      })();
+    </script>
+
+  <!-- تثبيت نسخة مستقلة للمالك -->
+  <div id="ownerInstallModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">📲 تثبيت نسخة المالك على الجهاز</h3>
+      <div class="muted">عشان يكون ليك أيقونة مستقلة للمالك من غير ما تكتب <code>?owner=1</code> أو <code>#owner</code> كل مرة:</div>
+      <div class="panel" style="margin:0; padding:12px;">
+        <div class="muted" style="margin-bottom:6px;">رابط لوحة المالك الخاص بالمحل:</div>
+        <div class="row" style="justify-content:space-between;">
+          <input id="ownerDirectLinkInput" readonly style="flex:1; direction:ltr; font-size:.85rem;" />
+          <button class="blue" type="button" onclick="copyOwnerDirectLink()">نسخ الرابط</button>
+        </div>
+      </div>
+      <div class="muted">
+        • في Chrome / Android: افتح الرابط المنسوخ في تبويب جديد، ثم اضغط القائمة ⋮ واختار <strong>«إضافة إلى الشاشة الرئيسية»</strong> (أو «تثبيت التطبيق»).<br/>
+        • أو على الكمبيوتر: افتح الرابط في Chrome / Brave واختار تثبيت كـ تطبيق.
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="primary" onclick="openOwnerDirectTab()">فتح في تبويب جديد</button>
+        <button class="ghost" onclick="closeModal('ownerInstallModal')">إغلاق</button>
       </div>
     </div>
   </div>
