@@ -185,6 +185,23 @@
       font-weight: 900;
       font-size: 1rem;
     }
+    .trial-pill {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid #60a5fa;
+      color: #dbeafe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .trial-pill.expired {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #f87171;
+      color: #fecaca;
+    }
     .trial-banner {
       background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
       border-bottom: 1px solid #93c5fd;
@@ -306,6 +323,7 @@
           <div class="muted">جلسة المالك محفوظة تلقائياً على جهازك</div>
         </div>
         <div class="row">
+          <button id="ownerTrialPill" class="trial-pill hidden" onclick="startOrManageTrial()">بدء التجربة (3 أيام)</button>
           <button class="primary" onclick="openAddModal()">+ إضافة صنف</button>
           <button class="blue" onclick="openModal('ringtoneModal')">🎵 الرنة والتنبيهات</button>
           <button class="warn" onclick="openModal('plansModal')">💳 الباقات والاشتراك</button>
@@ -334,13 +352,8 @@
       <div class="panel">
         <h3 style="margin:0 0 10px;">🏪 بيانات المحل</h3>
         <div class="row" style="margin-bottom:10px;">
-          <select id="storeSwitcher" onchange="switchActiveStore(this.value)" style="min-width:180px;"></select>
-          <input id="newStoreNameInput" placeholder="اسم محل جديد..." style="flex:1; min-width:180px;" />
-          <button class="blue" onclick="createNewStore()">+ إنشاء محل جديد</button>
-        </div>
-        <div class="row" style="margin-bottom:10px;">
           <input id="setStoreName" placeholder="اسم المحل" style="flex:1; min-width:200px;" />
-          <input id="setVfNumber" placeholder="رقم فودافون كاش الخاص بالمحل (يظهر للزبون عند الشراء)" style="flex:1; min-width:220px;" />
+          <input id="setVfNumber" placeholder="أدخل رقم فودافون كاش الخاص بالمحل (إجباري — لا يتم تعبئته تلقائياً)" style="flex:1; min-width:220px;" />
           <button class="primary" onclick="saveStoreSettings()">حفظ الإعدادات</button>
         </div>
         <div class="sound-box">
@@ -521,7 +534,7 @@
     <div class="modal" style="text-align:center;">
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+" alt="Turbovax" style="width:76px;height:76px;border-radius:18px;margin:0 auto;"  onerror="this.onerror=null;this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+';" />
       <h3 style="margin:6px 0 0;">تثبيت Turbovax</h3>
-      <div class="muted">هل تريد تثبيت التطبيق باسم <strong>Turbovax</strong> على جهازك؟ (لو لم تظهر نافذة التثبيت تلقائياً، افتح الرابط في Chrome واضغط القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية»)</div>
+      <div class="muted">تقدر تغيّر اسم المحل من «بيانات المحل» قبل التثبيت، وهيظهر للناس بالاسم والـ QR الخاص بيه. (لو لم تظهر نافذة التثبيت تلقائياً، افتح الرابط في Chrome واضغط القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية»)</div>
       <div class="row" style="justify-content:center;margin-top:8px;">
         <button class="primary" onclick="confirmInstallNow()">موافق</button>
         <button class="ghost" onclick="closeModal('installConfirmModal')">إلغاء</button>
@@ -543,24 +556,23 @@
   </div>
 
   <script>
-    const KEY = 'turbovax_v1';
-    const STORES_KEY = 'turbovax_stores_v1';
+    const KEY = 'turbovax_clean_v1';
+    const STORES_KEY = 'turbovax_stores_clean_v1';
     const DEFAULT_PASS = 'admin123';
     const defaultRenewal = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 
     const TRIAL_DAYS = 3;
     function createDefaultStore(slug, name) {
-      const nowIso = new Date().toISOString();
-      const trialEnd = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString().slice(0, 10);
       return {
-        storeSlug: slug || 'turbovax',
-        storeName: name || 'Turbovax',
+        storeSlug: slug || 'store',
+        storeName: name || 'المحل',
         ownerPass: DEFAULT_PASS,
-        vfNumber: '01007968078',
-        plan: 'trial',
+        vfNumber: '',
+        plan: 'none',
         isPaidPlan: false,
-        trialStartedAt: nowIso,
-        subRenewalDate: trialEnd,
+        trialStarted: false,
+        trialStartedAt: '',
+        subRenewalDate: '',
         subNotifiedForDate: '',
         fbPage: '',
         ringtone: 'ding',
@@ -574,385 +586,19 @@
       };
     }
 
-    let storesRegistry = {};
-    try {
-      const rawStores = localStorage.getItem(STORES_KEY);
-      if (rawStores) storesRegistry = JSON.parse(rawStores) || {};
-    } catch {}
-
-    let state = {
-      isOwner: false,
-      ownerPass: DEFAULT_PASS,
-      storeSlug: 'turbovax',
-      storeName: 'Turbovax',
-      vfNumber: '01007968078',
-      plan: 'trial',
-      isPaidPlan: false,
-      trialStartedAt: new Date().toISOString(),
-      subRenewalDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
-      subNotifiedForDate: '',
-      fbPage: '',
-      ringtone: 'ding',
-      customRingtoneName: '',
-      customRingtoneData: '',
-      items: [],
-      orders: [],
-      manualSales: [],
-      notifications: [],
-      workerUrl: '',
-      adminKey: '',
-      subRequests: []
-    };
-    let bookingId = null;
-
-    try { const s = localStorage.getItem(KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
-
-    // If URL has ?store=..., switch active store context to that store's isolated data
-    const urlStoreParam = new URLSearchParams(window.location.search).get('store');
-    if (urlStoreParam) {
-      const targetSlug = slugifyStore(urlStoreParam);
-      if (!storesRegistry[targetSlug]) {
-        // Seed registry with current state if first time seeing this slug
-        const currentSlug = slugifyStore(state.storeSlug || state.storeName);
-        if (currentSlug === targetSlug) {
-          storesRegistry[targetSlug] = { ...createDefaultStore(targetSlug, state.storeName), ...state, isOwner: false };
-        } else {
-          storesRegistry[targetSlug] = createDefaultStore(targetSlug, decodeURIComponent(urlStoreParam));
-        }
-      }
-      const loadedStore = storesRegistry[targetSlug];
-      state = {
-        ...state,
-        ...loadedStore,
-        storeSlug: targetSlug,
-        isOwner: state.activeOwnerSlug === targetSlug ? !!state.isOwner : false
-      };
-    } else {
-      state.storeSlug = slugifyStore(state.storeSlug || state.storeName);
-      if (!storesRegistry[state.storeSlug]) {
-        storesRegistry[state.storeSlug] = { ...createDefaultStore(state.storeSlug, state.storeName), ...state, isOwner: false };
-      }
-    }
-
-    const save = () => {
-      try {
-        state.storeSlug = slugifyStore(state.storeSlug || state.storeName);
-        if (state.isOwner) state.activeOwnerSlug = state.storeSlug;
-        else if (state.activeOwnerSlug === state.storeSlug) state.activeOwnerSlug = '';
-
-        const snapshot = {
-          storeSlug: state.storeSlug,
-          storeName: state.storeName,
-          ownerPass: state.ownerPass,
-          vfNumber: state.vfNumber,
-          plan: state.plan,
-          isPaidPlan: !!state.isPaidPlan,
-          trialStartedAt: state.trialStartedAt,
-          subRenewalDate: state.subRenewalDate,
-          subNotifiedForDate: state.subNotifiedForDate,
-          fbPage: state.fbPage,
-          ringtone: state.ringtone,
-          customRingtoneName: state.customRingtoneName,
-          customRingtoneData: state.customRingtoneData,
-          items: state.items,
-          orders: state.orders,
-          manualSales: state.manualSales,
-          notifications: state.notifications,
-          subRequests: state.subRequests
-        };
-        storesRegistry[state.storeSlug] = snapshot;
-        localStorage.setItem(STORES_KEY, JSON.stringify(storesRegistry));
-        localStorage.setItem(KEY, JSON.stringify(state));
-      } catch (e) {
-        alert('مساحة التخزين المحلي ممتلئة (ممكن بسبب حجم ملف الصوت أو الفيديو الكبير). جرّب ملف أصغر.');
-      }
-    };
-    const avail = it => Math.max(0, (it.qty || 0) - (it.reserved || 0));
-    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-
-    // تشغيل النغمات المتعددة أو النغمة المخصصة من الجهاز
-    function playAlertSound() {
-      const choice = state.ringtone || 'ding';
-      if (choice === 'custom' && state.customRingtoneData) {
-        try {
-          const audio = new Audio(state.customRingtoneData);
-          audio.play().catch(() => alert('اضغط داخل الصفحة مرة أولى للسماح بتشغيل الصوت.'));
-          return;
-        } catch {}
-      }
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const tone = (freq, start, dur, type = 'triangle', vol = 0.25) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + start);
-          gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + start);
-          osc.stop(ctx.currentTime + start + dur);
-        };
-
-        if (choice === 'chime') {
-          tone(523.25, 0, 0.16, 'sine', 0.28);
-          tone(659.25, 0.12, 0.16, 'sine', 0.28);
-          tone(783.99, 0.24, 0.28, 'sine', 0.28);
-        } else if (choice === 'coin') {
-          tone(987.77, 0, 0.12, 'square', 0.14);
-          tone(1318.51, 0.1, 0.32, 'square', 0.14);
-        } else if (choice === 'siren') {
-          tone(920, 0, 0.18, 'sawtooth', 0.18);
-          tone(920, 0.24, 0.18, 'sawtooth', 0.18);
-          tone(1100, 0.48, 0.28, 'sawtooth', 0.18);
-        } else if (choice === 'soft') {
-          tone(660, 0, 0.22, 'sine', 0.2);
-        } else {
-          tone(880, 0, 0.25, 'triangle', 0.25);
-          tone(1174.66, 0.18, 0.35, 'triangle', 0.25);
-        }
-      } catch {}
-    }
-
-    function saveRingtoneChoice() {
-      state.ringtone = document.getElementById('ringtoneSelect').value;
-      save();
-      playAlertSound();
-    }
-
-    function handleCustomRingtoneUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) {
-        return alert('حجم ملف الصوت كبير للتخزين المحلي (الأفضل أقل من 3 ميجا في النسخة التجريبية).');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.customRingtoneName = file.name;
-        state.customRingtoneData = reader.result;
-        state.ringtone = 'custom';
-        save();
-        renderRingtoneUI();
-        playAlertSound();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearCustomRingtone() {
-      state.customRingtoneName = '';
-      state.customRingtoneData = '';
-      state.ringtone = 'ding';
-      document.getElementById('customRingtoneFile').value = '';
-      save();
-      renderRingtoneUI();
-    }
-
-    function renderRingtoneUI() {
-      const sel = document.getElementById('ringtoneSelect');
-      if (sel) sel.value = state.ringtone || 'ding';
-      const status = document.getElementById('customSoundStatus');
-      const remBtn = document.getElementById('removeCustomRingtoneBtn');
-      if (state.customRingtoneData && state.customRingtoneName) {
-        status.innerHTML = `الملف المحفوظ: <strong style="color:#4ade80;">${esc(state.customRingtoneName)}</strong>`;
-        remBtn.classList.remove('hidden');
-      } else {
-        status.textContent = 'لم يتم اختيار ملف صوت مخصص بعد.';
-        remBtn.classList.add('hidden');
-      }
-    }
-
-    function enableBrowserNotifications() {
-      if (!('Notification' in window)) return alert('المتصفح لا يدعم إشعارات النظام');
-      Notification.requestPermission().then(p => {
-        if (p === 'granted') {
-          new Notification(state.storeName || 'المحل', { body: 'تم تفعيل الإشعارات بنجاح!' });
-          playAlertSound();
-        } else {
-          alert('لم يتم منح إذن الإشعارات');
-        }
-      });
-    }
-
-    function pushNotification(title, body) {
-      state.notifications = state.notifications || [];
-      state.notifications.unshift({
-        id: Date.now() + Math.floor(Math.random() * 100),
-        title,
-        body,
-        date: new Date().toLocaleString('ar-EG'),
-        read: false
-      });
-      save();
-      playAlertSound();
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try { new Notification(title, { body }); } catch {}
-      }
-      updateAlertUI();
-      checkSubscriptionReminder();
-    }
-
-    function updateAlertUI() {
-      const unread = (state.notifications || []).filter(n => !n.read).length;
-      const badge = document.getElementById('notifBadge');
-      const banner = document.getElementById('ownerAlertBanner');
-      const bannerText = document.getElementById('ownerAlertBannerText');
-      const ownerBtnLabel = document.getElementById('ownerBtnLabel');
-
-      ownerBtnLabel.textContent = state.isOwner ? 'لوحة المالك ✓' : 'وضع المالك';
-
-      if (state.isOwner && unread > 0) {
-        badge.textContent = unread;
-        badge.classList.remove('hidden');
-        bannerText.textContent = `عندك (${unread}) إشعار/حجز جديد لسه ما اتقراش — اضغط لعرضه.`;
-        banner.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-        banner.classList.add('hidden');
-      }
-    }
-
-    function markNotifRead(id) {
-      const n = (state.notifications || []).find(x => x.id === id);
-      if (n) n.read = true;
-      save(); updateAlertUI(); renderNotifications();
-    }
-
-    function markAllNotifsRead() {
-      (state.notifications || []).forEach(n => n.read = true);
-      save(); updateAlertUI(); renderNotifications();
-    }
-
-    function goToNotifications() {
-      switchView('owner');
-      const el = document.getElementById('notifPanel');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function goToSubscriptionSettings() {
-      switchView('owner');
-      const el = document.getElementById('subSettingsBox');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function getDaysUntilRenewal() {
-      const target = state.subRenewalDate || defaultRenewal;
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const t0 = new Date(todayStr + 'T00:00:00Z').getTime();
-      const t1 = new Date(target + 'T00:00:00Z').getTime();
-      return Math.round((t1 - t0) / 86400000);
-    }
-
-    function getPlanPrice() {
-      return state.plan === 'pro' ? 500 : 300;
-    }
-
-    function checkSubscriptionReminder() {
-      if (!state.subRenewalDate) state.subRenewalDate = defaultRenewal;
-      const days = getDaysUntilRenewal();
-      const banner = document.getElementById('subAlertBanner');
-      const bannerText = document.getElementById('subAlertBannerText');
-      const statusText = document.getElementById('subStatusText');
-      const price = getPlanPrice();
-
-      let msg = '';
-      let showBanner = false;
-      if (days < 0) {
-        msg = `انتهى موعد الاشتراك منذ (${Math.abs(days)}) يوم — المطلوب (${price} ج.م).`;
-        showBanner = true;
-      } else if (days === 0) {
-        msg = `اليوم هو آخر موعد لدفع الاشتراك (${price} ج.م)!`;
-        showBanner = true;
-      } else if (days <= 3) {
-        msg = `باقي (${days}) أيام على موعد دفع الاشتراك (${price} ج.م) بتاريخ ${state.subRenewalDate}.`;
-        showBanner = true;
-      } else {
-        msg = `الاشتراك ساري — باقي (${days}) يوم على التجديد (${state.subRenewalDate} — ${price} ج.م).`;
-      }
-
-      if (statusText) statusText.textContent = msg;
-      if (banner && bannerText) {
-        bannerText.textContent = msg;
-        banner.classList.toggle('hidden', !(state.isOwner && showBanner));
-      }
-
-      if (showBanner && state.subNotifiedForDate !== state.subRenewalDate) {
-        state.subNotifiedForDate = state.subRenewalDate;
-        state.notifications = state.notifications || [];
-        state.notifications.unshift({
-          id: Date.now() + Math.floor(Math.random() * 100),
-          title: 'تنبيه دفع الاشتراك',
-          body: msg,
-          date: new Date().toLocaleString('ar-EG'),
-          read: false
-        });
-        save();
-        updateAlertUI();
-        if (state.isOwner) playAlertSound();
-      }
-    }
-
-    function saveSubscriptionDate() {
-      const inp = document.getElementById('subRenewalDate');
-      if (!inp || !inp.value) return;
-      state.subRenewalDate = inp.value;
-      state.subNotifiedForDate = '';
-      save();
-      checkSubscriptionReminder();
-    }
-
-    function renewSubscription30Days() {
-      const base = state.subRenewalDate && getDaysUntilRenewal() >= 0
-        ? new Date(state.subRenewalDate + 'T00:00:00Z')
-        : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
-      base.setUTCDate(base.getUTCDate() + 30);
-      state.subRenewalDate = base.toISOString().slice(0, 10);
-      state.isPaidPlan = true;
-      if (state.plan === 'trial') state.plan = 'basic';
-      state.subNotifiedForDate = '';
-      save();
-      const inp = document.getElementById('subRenewalDate');
-      if (inp) inp.value = state.subRenewalDate;
-      checkSubscriptionReminder();
-      alert('تم تجديد الاشتراك 30 يوم إضافية حتى ' + state.subRenewalDate);
-    }
-
-    function slugifyStore(name) {
-      const s = String(name || 'store')
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\u0600-\u06ff]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      return s || 'store';
-    }
-
-    function getStoreSlug() {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get('store');
-      if (fromUrl) return slugifyStore(fromUrl);
-      if (state.storeSlug) return slugifyStore(state.storeSlug);
-      return slugifyStore(state.storeName);
-    }
-
-    function getNormalUrl(customBase, storeSlug) {
-      const raw = (customBase && customBase.trim())
-        ? customBase.trim()
-        : (window.location.href.startsWith('http') ? window.location.href : 'https://example.com');
-      const base = raw.split('?')[0].split('#')[0];
-      const slug = slugifyStore(storeSlug || getStoreSlug());
-      return `${base}?store=${encodeURIComponent(slug)}`;
-    }
-
     function getTrialInfo() {
       if (state.isPaidPlan) {
-        return { isTrial: false, expired: false, daysLeft: getDaysUntilRenewal(), label: state.plan === 'vip' ? 'VIP معرض' : state.plan === 'pro' ? 'باقة 500 ج' : 'باقة 300 ج' };
+        const label = state.plan === 'vip' ? 'VIP معرض' : state.plan === 'pro' ? 'باقة 500 ج + فيسبوك' : 'باقة 300 ج';
+        return { isTrial: false, expired: getDaysUntilRenewal() < 0, daysLeft: getDaysUntilRenewal(), label };
       }
-      const startMs = Date.parse(state.trialStartedAt || '') || Date.now();
+      if (!state.trialStarted || !state.trialStartedAt) {
+        return { isTrial: true, notStarted: true, expired: true, daysLeft: TRIAL_DAYS, label: 'بدء التجربة' };
+      }
+      const startMs = Date.parse(state.trialStartedAt) || Date.now();
       const elapsedDays = (Date.now() - startMs) / 86400000;
       const daysLeft = Math.max(0, Math.ceil(TRIAL_DAYS - elapsedDays));
       const expired = elapsedDays >= TRIAL_DAYS;
-      return { isTrial: true, expired, daysLeft, label: expired ? 'انتهت التجربة (3 أيام)' : `تجربة مجانية (${daysLeft} يوم)` };
+      return { isTrial: true, notStarted: false, expired, daysLeft, label: expired ? 'انتهت التجربة' : `تجربة (${daysLeft}ي)` };
     }
 
     function isServiceExpired() {
@@ -961,29 +607,53 @@
       return getDaysUntilRenewal() < 0;
     }
 
+    function startOrManageTrial() {
+      const info = getTrialInfo();
+      if (info.isTrial && info.notStarted) {
+        state.trialStarted = true;
+        state.trialStartedAt = new Date().toISOString();
+        state.plan = 'trial';
+        state.isPaidPlan = false;
+        save();
+        syncHeader();
+        renderOwner();
+        alert('تم بدء التجربة المجانية لمدة 3 أيام!');
+        return;
+      }
+      openModal('plansModal');
+    }
+
     function syncTrialUI() {
       const info = getTrialInfo();
       const expired = isServiceExpired();
-      const banner = document.getElementById('trialBanner');
-      const bannerText = document.getElementById('trialBannerText');
-      const lockPanel = document.getElementById('trialExpiredPanel');
-      const addBtn = document.querySelector('#view-owner button[onclick="openAddModal()"]');
-      const deductBtn = document.querySelector('#view-owner button[onclick="manualDeduct()"]');
+      // Keep big banner hidden from customers & clutter
+      const bigBanner = document.getElementById('trialBanner');
+      if (bigBanner) bigBanner.classList.add('hidden');
 
-      if (banner && bannerText) {
-        if (info.isTrial) {
-          banner.classList.remove('hidden');
-          banner.classList.toggle('expired', expired);
-          bannerText.textContent = expired
-            ? 'انتهت فترة التجربة المجانية (3 أيام) — الخدمة متوقفة حتى اختيار باقة.'
-            : `أنت على الباقة التجريبية المجانية — متبقي (${info.daysLeft}) من 3 أيام.`;
+      const pill = document.getElementById('ownerTrialPill');
+      if (pill) {
+        if (!state.isOwner || state.isPaidPlan) {
+          pill.classList.add('hidden');
         } else {
-          banner.classList.add('hidden');
-          banner.classList.remove('expired');
+          pill.classList.remove('hidden');
+          pill.classList.toggle('expired', expired);
+          pill.textContent = info.notStarted ? 'بدء التجربة' : info.label;
         }
       }
 
-      if (lockPanel) lockPanel.classList.toggle('hidden', !(state.isOwner && expired));
+      const lockPanel = document.getElementById('trialExpiredPanel');
+      if (lockPanel) {
+        lockPanel.classList.toggle('hidden', !(state.isOwner && expired));
+        const h3 = lockPanel.querySelector('h3');
+        if (h3) {
+          h3.textContent = info.notStarted
+            ? '⏳ اضغط «بدء التجربة» لبدء تجربة 3 أيام'
+            : '🔒 انتهت فترة التجربة المجانية (3 أيام)';
+        }
+      }
+
+      const addBtn = document.querySelector('#view-owner button[onclick="openAddModal()"]');
+      const deductBtn = document.querySelector('#view-owner button[onclick="manualDeduct()"]');
       if (addBtn) addBtn.disabled = expired;
       if (deductBtn) deductBtn.disabled = expired;
     }
@@ -996,17 +666,17 @@
       const badge = document.getElementById('headerPlanBadge');
       badge.classList.toggle('hidden', !state.isOwner); badge.classList.remove('plan-basic', 'plan-pro');
       const tInfo = getTrialInfo();
-      if (state.plan === 'vip') {
+      if (state.isPaidPlan && state.plan === 'vip') {
         badge.textContent = 'VIP معرض — 950 ج';
         badge.classList.add('plan-pro');
-      } else if (state.plan === 'pro') {
+      } else if (state.isPaidPlan && state.plan === 'pro') {
         badge.textContent = 'باقة 500 ج + فيسبوك';
         badge.classList.add('plan-pro');
-      } else if (tInfo.isTrial) {
-        badge.textContent = tInfo.label;
+      } else if (state.isPaidPlan) {
+        badge.textContent = 'باقة 300 ج';
         badge.classList.add('plan-basic');
       } else {
-        badge.textContent = 'باقة 300 ج';
+        badge.textContent = tInfo.label;
         badge.classList.add('plan-basic');
       }
       syncTrialUI();
@@ -1056,8 +726,13 @@
     function openAddModal() { document.getElementById('addModal').classList.add('open'); }
 
     function saveStoreSettings() {
+      const vf = document.getElementById('setVfNumber').value.trim();
+      const digits = vf.replace(/\D/g, '');
+      if (digits.length < 10) {
+        return alert('لازم تضيف رقم فودافون كاش الخاص بالمحل أولاً (مش هيتسجل برقم افتراضي).');
+      }
       state.storeName = document.getElementById('setStoreName').value.trim() || 'مخزن ومتجر المحل';
-      state.vfNumber = document.getElementById('setVfNumber').value.trim();
+      state.vfNumber = vf;
       save(); syncHeader(); renderOwner();
       alert('تم حفظ بيانات المحل!');
     }
@@ -1153,9 +828,12 @@
       if (isServiceExpired()) return alert('الخدمة متوقفة حالياً لانتهاء فترة التجربة المجانية (3 أيام).');
       const it = state.items.find(x => x.id === id);
       if (!it || avail(it) <= 0) return;
+      if (!state.vfNumber || !state.vfNumber.trim()) {
+        return alert('صاحب المحل لسه ما أضافش رقم فودافون كاش الخاص بيه، الحجز متوقف حالياً.');
+      }
       bookingId = id;
       document.getElementById('bookInfo').textContent = `${it.name} — المتاح: ${avail(it)} — السعر: ${it.price} ج.م`;
-      document.getElementById('bookVf').textContent = state.vfNumber || 'لم يحدد صاحب المتجر رقم فودافون كاش بعد';
+      document.getElementById('bookVf').textContent = state.vfNumber.trim();
       document.getElementById('bQty').max = avail(it);
       document.getElementById('bQty').value = 1;
       document.getElementById('bookModal').classList.add('open');
@@ -1199,7 +877,7 @@
 
     function renderOwner() {
       document.getElementById('ownerStoreTitle').textContent = state.storeName || 'المحل';
-      renderStoreSwitcher();
+      
       document.getElementById('setStoreName').value = state.storeName || '';
       document.getElementById('setVfNumber').value = state.vfNumber || '';
       document.getElementById('fbPageName').value = state.fbPage || '';
@@ -1407,7 +1085,7 @@
       const payload = { phone, plan: pendingSub.plan, price: pendingSub.price, days: pendingSub.days, vf_target: VF_DEFAULT, is_gift: false };
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
       save();
-      if (state.workerUrl) {
+      if (false && state.workerUrl) {
         try {
           await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -1422,7 +1100,7 @@
       state.workerUrl = document.getElementById('adminWorkerUrl')?.value.trim() || state.workerUrl || '';
       state.adminKey = document.getElementById('adminSecretKey')?.value || state.adminKey || '';
       save();
-      if (state.workerUrl) {
+      if (false && state.workerUrl) {
         try {
           const r = await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             headers: state.adminKey ? { 'X-Admin-Key': state.adminKey } : {}
@@ -1443,7 +1121,7 @@
       const payload = { phone, plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'gifted', created_at: new Date().toLocaleString('ar-EG') });
       save();
-      if (state.workerUrl) {
+      if (false && state.workerUrl) {
         try {
           await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -1458,7 +1136,7 @@
       const row = (state.subRequests || []).find(x => x.id === id);
       if (row) row.status = status;
       save();
-      if (state.workerUrl) {
+      if (false && state.workerUrl) {
         try {
           await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             method: 'PATCH',
