@@ -1464,22 +1464,46 @@
       document.getElementById('subReqModal').classList.add('open');
     }
 
+    function isValidEgPhone(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      return /^01[0125][0-9]{8}$/.test(digits);
+    }
+
     async function submitSubRequest() {
       const phone = document.getElementById('subReqPhone').value.trim();
       if (!phone) return alert('اكتب رقم التليفون');
-      const payload = { phone, plan: pendingSub.plan, price: pendingSub.price, days: pendingSub.days, vf_target: VF_DEFAULT, is_gift: false };
-      state.subRequests.unshift({ id: Date.now(), ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
+      if (!isValidEgPhone(phone)) return alert('أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 010/011/012/015)');
+      const payload = {
+        phone,
+        storeName: state.storeName || '',
+        storeSlug: state.storeSlug || '',
+        plan: pendingSub.plan,
+        price: pendingSub.price,
+        days: pendingSub.days,
+        vf_target: VF_DEFAULT,
+        is_gift: false
+      };
+      const localId = Date.now();
+      state.subRequests.unshift({ id: localId, ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
       pushNotification(
         'طلب اشتراك / تجديد جديد',
         `المحل: ${state.storeName || state.storeSlug} — رقم المحفظة المُحوَّل منها: ${phone} — الباقة: ${pendingSub.plan} (${pendingSub.price} ج.م / ${pendingSub.days} يوم) إلى ${VF_DEFAULT}`,
         'admin'
       );
       save();
-      if (false && state.workerUrl) {
+      if (state.workerUrl) {
         try {
-          await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          const r = await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
           });
+          const j = await r.json().catch(() => null);
+          if (j && j.ok && j.request && j.request.id) {
+            const row = state.subRequests.find(x => x.id === localId);
+            if (row) row.id = j.request.id;
+            save();
+          }
         } catch {}
       }
       closeModal('subReqModal');
@@ -1490,13 +1514,16 @@
       state.workerUrl = document.getElementById('adminWorkerUrl')?.value.trim() || state.workerUrl || '';
       state.adminKey = document.getElementById('adminSecretKey')?.value || state.adminKey || '';
       save();
-      if (false && state.workerUrl) {
+      if (state.workerUrl) {
         try {
           const r = await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             headers: state.adminKey ? { 'X-Admin-Key': state.adminKey } : {}
           });
           const data = await r.json();
-          if (data.ok && Array.isArray(data.requests)) state.subRequests = data.requests;
+          if (data.ok && Array.isArray(data.requests)) {
+            state.subRequests = data.requests;
+            save();
+          }
         } catch {}
       }
       renderSubRequests();
@@ -1508,7 +1535,7 @@
       const days = Math.max(1, parseInt(document.getElementById('giftDays')?.value, 10) || 30);
       const price = plan === 'vip' ? 950 : plan === 'pro' ? 500 : 300;
       if (!phone) return alert('اكتب رقم العميل');
-      const payload = { phone, plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
+      const payload = { phone, storeName: state.storeName || '', storeSlug: state.storeSlug || '', plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'gifted', created_at: new Date().toLocaleString('ar-EG') });
       const expDate = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
       state.subRenewalDate = expDate;
@@ -1517,7 +1544,7 @@
       pushNotification('🎁 تم إهداء باقة لمحلك', `تمت إضافة باقة ${plan} (${days} يوم) — سارية حتى ${expDate}.`, 'owner');
       pushNotification('إرسال هدية اشتراك', `تم إهداء باقة ${plan} (${days} يوم) للرقم ${phone} حتى ${expDate}.`, 'admin');
       save();
-      if (false && state.workerUrl) {
+      if (state.workerUrl) {
         try {
           await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
@@ -1559,7 +1586,7 @@
         }
       }
       save();
-      if (false && state.workerUrl) {
+      if (state.workerUrl) {
         try {
           await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
             method: 'PATCH',
