@@ -185,6 +185,30 @@
       font-weight: 900;
       font-size: 1rem;
     }
+    .trial-banner {
+      background: linear-gradient(90deg, #1e3a8a, #1d4ed8);
+      border-bottom: 1px solid #93c5fd;
+      color: #eff6ff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .trial-banner.expired {
+      background: linear-gradient(90deg, #450a0a, #7f1d1d);
+      border-bottom-color: #f87171;
+      color: #fef2f2;
+    }
+    .trial-lock-box {
+      border: 2px solid #f59e0b;
+      background: #171923;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
     @media print {
       header, .toolbar, .no-print, .alert-banner { display: none !important; }
       body { background: #fff; color: #000; }
@@ -238,6 +262,15 @@
     </div>
   </div>
 
+  <div id="trialBanner" class="trial-banner hidden no-print">
+    <div>
+      <strong>⏳ فترة التجربة:</strong>
+      <span id="trialBannerText">باقة مجانية تجريبية لمدة 3 أيام.</span>
+    </div>
+    <div class="row">
+      <button class="warn" onclick="openModal('plansModal')">ترقية الباقة الآن</button>
+    </div>
+  </div>
   <div id="subAlertBanner" class="alert-banner hidden no-print" style="background:linear-gradient(90deg,#7f1d1d,#991b1b);border-bottom-color:#f87171;">
     <div>
       <strong>💳 تنبيه الاشتراك:</strong>
@@ -280,6 +313,14 @@
         </div>
       </div>
 
+      <div id="trialExpiredPanel" class="trial-lock-box hidden">
+        <h3 style="margin:0 0 8px; color:#f87171;">🔒 انتهت فترة التجربة المجانية (3 أيام)</h3>
+        <div class="muted" style="margin-bottom:12px;">تم إيقاف إضافة الأصناف والحجوزات والخصم اليدوي لحين تفعيل باقة مدفوعة (300 ج أو 500 ج أو VIP 950 ج).</div>
+        <div class="row" style="justify-content:center;">
+          <button class="warn" onclick="openModal('plansModal')">اختيار باقة وتجديد الاشتراك</button>
+          <button class="primary" onclick="openSubRequest('basic', 300, 30)">طلب الباقة الأساسية (300 ج)</button>
+        </div>
+      </div>
       <!-- صندوق الإشعارات والطلبات -->
       <div id="notifPanel" class="panel">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
@@ -292,6 +333,11 @@
       <!-- إعدادات المحل -->
       <div class="panel">
         <h3 style="margin:0 0 10px;">🏪 بيانات المحل</h3>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="storeSwitcher" onchange="switchActiveStore(this.value)" style="min-width:180px;"></select>
+          <input id="newStoreNameInput" placeholder="اسم محل جديد..." style="flex:1; min-width:180px;" />
+          <button class="blue" onclick="createNewStore()">+ إنشاء محل جديد</button>
+        </div>
         <div class="row" style="margin-bottom:10px;">
           <input id="setStoreName" placeholder="اسم المحل" style="flex:1; min-width:200px;" />
           <input id="setVfNumber" placeholder="رقم فودافون كاش الخاص بالمحل (يظهر للزبون عند الشراء)" style="flex:1; min-width:220px;" />
@@ -498,16 +544,52 @@
 
   <script>
     const KEY = 'turbovax_v1';
+    const STORES_KEY = 'turbovax_stores_v1';
     const DEFAULT_PASS = 'admin123';
     const defaultRenewal = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+
+    const TRIAL_DAYS = 3;
+    function createDefaultStore(slug, name) {
+      const nowIso = new Date().toISOString();
+      const trialEnd = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString().slice(0, 10);
+      return {
+        storeSlug: slug || 'turbovax',
+        storeName: name || 'Turbovax',
+        ownerPass: DEFAULT_PASS,
+        vfNumber: '01007968078',
+        plan: 'trial',
+        isPaidPlan: false,
+        trialStartedAt: nowIso,
+        subRenewalDate: trialEnd,
+        subNotifiedForDate: '',
+        fbPage: '',
+        ringtone: 'ding',
+        customRingtoneName: '',
+        customRingtoneData: '',
+        items: [],
+        orders: [],
+        manualSales: [],
+        notifications: [],
+        subRequests: []
+      };
+    }
+
+    let storesRegistry = {};
+    try {
+      const rawStores = localStorage.getItem(STORES_KEY);
+      if (rawStores) storesRegistry = JSON.parse(rawStores) || {};
+    } catch {}
 
     let state = {
       isOwner: false,
       ownerPass: DEFAULT_PASS,
+      storeSlug: 'turbovax',
       storeName: 'Turbovax',
       vfNumber: '01007968078',
-      plan: 'basic',
-      subRenewalDate: defaultRenewal,
+      plan: 'trial',
+      isPaidPlan: false,
+      trialStartedAt: new Date().toISOString(),
+      subRenewalDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10),
       subNotifiedForDate: '',
       fbPage: '',
       ringtone: 'ding',
@@ -516,13 +598,70 @@
       items: [],
       orders: [],
       manualSales: [],
-      notifications: []
+      notifications: [],
+      workerUrl: '',
+      adminKey: '',
+      subRequests: []
     };
     let bookingId = null;
 
     try { const s = localStorage.getItem(KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
+
+    // If URL has ?store=..., switch active store context to that store's isolated data
+    const urlStoreParam = new URLSearchParams(window.location.search).get('store');
+    if (urlStoreParam) {
+      const targetSlug = slugifyStore(urlStoreParam);
+      if (!storesRegistry[targetSlug]) {
+        // Seed registry with current state if first time seeing this slug
+        const currentSlug = slugifyStore(state.storeSlug || state.storeName);
+        if (currentSlug === targetSlug) {
+          storesRegistry[targetSlug] = { ...createDefaultStore(targetSlug, state.storeName), ...state, isOwner: false };
+        } else {
+          storesRegistry[targetSlug] = createDefaultStore(targetSlug, decodeURIComponent(urlStoreParam));
+        }
+      }
+      const loadedStore = storesRegistry[targetSlug];
+      state = {
+        ...state,
+        ...loadedStore,
+        storeSlug: targetSlug,
+        isOwner: state.activeOwnerSlug === targetSlug ? !!state.isOwner : false
+      };
+    } else {
+      state.storeSlug = slugifyStore(state.storeSlug || state.storeName);
+      if (!storesRegistry[state.storeSlug]) {
+        storesRegistry[state.storeSlug] = { ...createDefaultStore(state.storeSlug, state.storeName), ...state, isOwner: false };
+      }
+    }
+
     const save = () => {
       try {
+        state.storeSlug = slugifyStore(state.storeSlug || state.storeName);
+        if (state.isOwner) state.activeOwnerSlug = state.storeSlug;
+        else if (state.activeOwnerSlug === state.storeSlug) state.activeOwnerSlug = '';
+
+        const snapshot = {
+          storeSlug: state.storeSlug,
+          storeName: state.storeName,
+          ownerPass: state.ownerPass,
+          vfNumber: state.vfNumber,
+          plan: state.plan,
+          isPaidPlan: !!state.isPaidPlan,
+          trialStartedAt: state.trialStartedAt,
+          subRenewalDate: state.subRenewalDate,
+          subNotifiedForDate: state.subNotifiedForDate,
+          fbPage: state.fbPage,
+          ringtone: state.ringtone,
+          customRingtoneName: state.customRingtoneName,
+          customRingtoneData: state.customRingtoneData,
+          items: state.items,
+          orders: state.orders,
+          manualSales: state.manualSales,
+          notifications: state.notifications,
+          subRequests: state.subRequests
+        };
+        storesRegistry[state.storeSlug] = snapshot;
+        localStorage.setItem(STORES_KEY, JSON.stringify(storesRegistry));
         localStorage.setItem(KEY, JSON.stringify(state));
       } catch (e) {
         alert('مساحة التخزين المحلي ممتلئة (ممكن بسبب حجم ملف الصوت أو الفيديو الكبير). جرّب ملف أصغر.');
@@ -769,6 +908,8 @@
         : new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
       base.setUTCDate(base.getUTCDate() + 30);
       state.subRenewalDate = base.toISOString().slice(0, 10);
+      state.isPaidPlan = true;
+      if (state.plan === 'trial') state.plan = 'basic';
       state.subNotifiedForDate = '';
       save();
       const inp = document.getElementById('subRenewalDate');
@@ -777,11 +918,74 @@
       alert('تم تجديد الاشتراك 30 يوم إضافية حتى ' + state.subRenewalDate);
     }
 
-    function getNormalUrl(customBase) {
+    function slugifyStore(name) {
+      const s = String(name || 'store')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\u0600-\u06ff]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return s || 'store';
+    }
+
+    function getStoreSlug() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('store');
+      if (fromUrl) return slugifyStore(fromUrl);
+      if (state.storeSlug) return slugifyStore(state.storeSlug);
+      return slugifyStore(state.storeName);
+    }
+
+    function getNormalUrl(customBase, storeSlug) {
       const raw = (customBase && customBase.trim())
         ? customBase.trim()
         : (window.location.href.startsWith('http') ? window.location.href : 'https://example.com');
-      return raw.split('?')[0].split('#')[0];
+      const base = raw.split('?')[0].split('#')[0];
+      const slug = slugifyStore(storeSlug || getStoreSlug());
+      return `${base}?store=${encodeURIComponent(slug)}`;
+    }
+
+    function getTrialInfo() {
+      if (state.isPaidPlan) {
+        return { isTrial: false, expired: false, daysLeft: getDaysUntilRenewal(), label: state.plan === 'vip' ? 'VIP معرض' : state.plan === 'pro' ? 'باقة 500 ج' : 'باقة 300 ج' };
+      }
+      const startMs = Date.parse(state.trialStartedAt || '') || Date.now();
+      const elapsedDays = (Date.now() - startMs) / 86400000;
+      const daysLeft = Math.max(0, Math.ceil(TRIAL_DAYS - elapsedDays));
+      const expired = elapsedDays >= TRIAL_DAYS;
+      return { isTrial: true, expired, daysLeft, label: expired ? 'انتهت التجربة (3 أيام)' : `تجربة مجانية (${daysLeft} يوم)` };
+    }
+
+    function isServiceExpired() {
+      const t = getTrialInfo();
+      if (t.isTrial) return t.expired;
+      return getDaysUntilRenewal() < 0;
+    }
+
+    function syncTrialUI() {
+      const info = getTrialInfo();
+      const expired = isServiceExpired();
+      const banner = document.getElementById('trialBanner');
+      const bannerText = document.getElementById('trialBannerText');
+      const lockPanel = document.getElementById('trialExpiredPanel');
+      const addBtn = document.querySelector('#view-owner button[onclick="openAddModal()"]');
+      const deductBtn = document.querySelector('#view-owner button[onclick="manualDeduct()"]');
+
+      if (banner && bannerText) {
+        if (info.isTrial) {
+          banner.classList.remove('hidden');
+          banner.classList.toggle('expired', expired);
+          bannerText.textContent = expired
+            ? 'انتهت فترة التجربة المجانية (3 أيام) — الخدمة متوقفة حتى اختيار باقة.'
+            : `أنت على الباقة التجريبية المجانية — متبقي (${info.daysLeft}) من 3 أيام.`;
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('expired');
+        }
+      }
+
+      if (lockPanel) lockPanel.classList.toggle('hidden', !(state.isOwner && expired));
+      if (addBtn) addBtn.disabled = expired;
+      if (deductBtn) deductBtn.disabled = expired;
     }
 
     function syncHeader() {
@@ -791,13 +995,21 @@
       document.getElementById('qrCardStoreName').textContent = name;
       const badge = document.getElementById('headerPlanBadge');
       badge.classList.toggle('hidden', !state.isOwner); badge.classList.remove('plan-basic', 'plan-pro');
-      if (state.plan === 'pro') {
+      const tInfo = getTrialInfo();
+      if (state.plan === 'vip') {
+        badge.textContent = 'VIP معرض — 950 ج';
+        badge.classList.add('plan-pro');
+      } else if (state.plan === 'pro') {
         badge.textContent = 'باقة 500 ج + فيسبوك';
         badge.classList.add('plan-pro');
+      } else if (tInfo.isTrial) {
+        badge.textContent = tInfo.label;
+        badge.classList.add('plan-basic');
       } else {
         badge.textContent = 'باقة 300 ج';
         badge.classList.add('plan-basic');
       }
+      syncTrialUI();
       updateAlertUI();
     }
 
@@ -851,6 +1063,7 @@
     }
     function selectPlan(plan) {
       state.plan = plan;
+      state.isPaidPlan = (plan === 'basic' || plan === 'pro' || plan === 'vip');
       save(); syncHeader(); renderOwner();
     }
     function saveFbPage() {
@@ -879,6 +1092,7 @@
     }
 
     async function saveItem() {
+      if (isServiceExpired()) return alert('انتهت فترة التجربة المجانية (3 أيام). فعّل باقة أولاً لإضافة أصناف.');
       const name = document.getElementById('itemName').value.trim();
       const cat = document.getElementById('itemCat').value.trim() || 'أخرى';
       const condition = document.getElementById('itemCondition').value.trim();
@@ -936,6 +1150,7 @@
     }
 
     function openBook(id) {
+      if (isServiceExpired()) return alert('الخدمة متوقفة حالياً لانتهاء فترة التجربة المجانية (3 أيام).');
       const it = state.items.find(x => x.id === id);
       if (!it || avail(it) <= 0) return;
       bookingId = id;
@@ -984,6 +1199,7 @@
 
     function renderOwner() {
       document.getElementById('ownerStoreTitle').textContent = state.storeName || 'المحل';
+      renderStoreSwitcher();
       document.getElementById('setStoreName').value = state.storeName || '';
       document.getElementById('setVfNumber').value = state.vfNumber || '';
       document.getElementById('fbPageName').value = state.fbPage || '';
@@ -1029,6 +1245,7 @@
       o.status = 'cancelled'; save(); renderOwner(); renderShop();
     }
     function manualDeduct() {
+      if (isServiceExpired()) return alert('انتهت فترة التجربة المجانية (3 أيام).');
       const id = parseInt(document.getElementById('manualItem').value, 10);
       const qty = parseInt(document.getElementById('manualQty').value, 10) || 1;
       const note = document.getElementById('manualNote').value.trim();
@@ -1054,12 +1271,80 @@
         ? `<ul>${rows.map(r => `<li>${esc(r.itemName)} — العدد: ${r.qty} × ${r.price} = <strong>${r.total} ج.م</strong>${r.note ? ' <span class="muted">(' + esc(r.note) + ')</span>' : ''}</li>`).join('')}</ul><div class="price">إجمالي يوم ${esc(selectedDay)}: ${sum.toLocaleString()} ج.م</div>`
         : `<div class="muted">لا توجد مبيعات مؤكدة في يوم ${esc(selectedDay)}.</div>`;
     }
+    function renderStoreSwitcher() {
+      const sel = document.getElementById('storeSwitcher');
+      if (!sel) return;
+      const slugs = Object.keys(storesRegistry || {});
+      if (!slugs.includes(state.storeSlug)) slugs.unshift(state.storeSlug);
+      sel.innerHTML = slugs.map(slug => {
+        const label = (storesRegistry[slug] && storesRegistry[slug].storeName) || slug;
+        return `<option value="${esc(slug)}">${esc(label)} (${esc(slug)})</option>`;
+      }).join('');
+      sel.value = state.storeSlug;
+    }
+
+    function switchActiveStore(slug) {
+      const targetSlug = slugifyStore(slug);
+      if (!targetSlug || targetSlug === state.storeSlug) return;
+      save();
+      const nextStore = storesRegistry[targetSlug] || createDefaultStore(targetSlug, targetSlug);
+      state = {
+        ...state,
+        ...nextStore,
+        storeSlug: targetSlug,
+        isOwner: state.activeOwnerSlug === targetSlug ? !!state.isOwner : false
+      };
+      const cleanBase = window.location.href.split('?')[0].split('#')[0];
+      if (cleanBase.startsWith('http')) {
+        window.history.replaceState({}, '', `${cleanBase}?store=${encodeURIComponent(targetSlug)}`);
+      }
+      save();
+      syncHeader();
+      renderShop();
+      renderOwner();
+      updateQR(false);
+    }
+
+    function createNewStore() {
+      const inp = document.getElementById('newStoreNameInput');
+      const name = (inp && inp.value.trim()) || '';
+      if (!name) return alert('اكتب اسم المحل الجديد أولاً');
+      let baseSlug = slugifyStore(name);
+      let slug = baseSlug;
+      let i = 2;
+      while (storesRegistry[slug]) {
+        slug = `${baseSlug}-${i++}`;
+      }
+      save();
+      const fresh = createDefaultStore(slug, name);
+      storesRegistry[slug] = fresh;
+      state = {
+        ...state,
+        ...fresh,
+        storeSlug: slug,
+        isOwner: true,
+        activeOwnerSlug: slug
+      };
+      inp.value = '';
+      const cleanBase = window.location.href.split('?')[0].split('#')[0];
+      if (cleanBase.startsWith('http')) {
+        window.history.replaceState({}, '', `${cleanBase}?store=${encodeURIComponent(slug)}`);
+      }
+      save();
+      syncHeader();
+      renderShop();
+      renderOwner();
+      updateQR(false);
+      alert(`تم إنشاء المحل "${name}" وفصله عن باقي المحلات. انسخ رابط الـ QR الخاص به.`);
+    }
+
     function updateQR(fromInput) {
       const inp = document.getElementById('qrUrl');
-      if (!fromInput && !inp.value) {
-        inp.value = window.location.href.startsWith('http') ? window.location.href.split('?')[0].split('#')[0] : 'https://example.com';
-      }
-      const normalUrl = getNormalUrl(inp.value);
+      const baseOnly = (fromInput && inp.value)
+        ? inp.value.split('?')[0].split('#')[0]
+        : (window.location.href.startsWith('http') ? window.location.href.split('?')[0].split('#')[0] : 'https://example.com');
+      const normalUrl = getNormalUrl(baseOnly, state.storeSlug);
+      if (!fromInput) inp.value = normalUrl;
       document.getElementById('qrCardStoreName').textContent = state.storeName || 'مخزن ومتجر المحل';
       document.getElementById('qrCardLink').textContent = normalUrl;
       document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(normalUrl)}`;
@@ -1257,7 +1542,7 @@
         <h3 style="margin:0;">💳 الباقات والاشتراك</h3>
         <button class="ghost" onclick="closeModal('plansModal')">إغلاق</button>
       </div>
-      <div id="subStatusText" class="muted">جاري حساب حالة الاشتراك...</div>
+      <div id="subStatusText" class="muted">الباقة المجانية الجديدة: 3 أيام تجربة فقط، وبعدها تتوقف الخدمة حتى الاشتراك.</div>
       <div class="row">
         <input id="subRenewalDate" type="date" onchange="saveSubscriptionDate()" />
         <button class="primary" onclick="renewSubscription30Days()">تجديد 30 يوم</button>
