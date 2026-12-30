@@ -330,6 +330,7 @@
           <button id="ownerTrialPill" class="trial-pill hidden" onclick="startOrManageTrial()">بدء التجربة (3 أيام)</button>
           <button class="primary" onclick="openAddModal()">+ إضافة صنف</button>
           <button class="blue" onclick="triggerOwnerInstall()">📲 تثبيت نسخة المالك</button>
+          <button class="warn" onclick="switchView('qr')">📷 كود QR للزبائن</button>
           <button class="blue" onclick="openModal('ringtoneModal')">🎵 الرنة والتنبيهات</button>
           <button class="warn" onclick="openModal('plansModal')">💳 الباقات والاشتراك</button>
           <button class="ghost" onclick="logoutOwner()">تسجيل خروج</button>
@@ -468,7 +469,10 @@
             <h2 style="margin:0 0 4px;">كود QR الطبيعي للمحل</h2>
             <div class="muted">QR عادي على رابط الموقع المباشر بدون أي إضافات أو باراميترات، عشان يفتح طبيعي في أي متصفح.</div>
           </div>
-          <button class="primary" onclick="window.print()">طباعة / حفظ PDF</button>
+          <div class="row">
+            <button class="ghost" onclick="switchView('owner')">← رجوع للوحة المالك</button>
+            <button class="primary" onclick="window.print()">طباعة / حفظ PDF</button>
+          </div>
         </div>
         <div class="row no-print" style="margin:10px 0;">
           <input id="qrUrl" style="flex:1; min-width:220px; direction:ltr;" oninput="updateQR(true)" placeholder="اكتب رابط الموقع الطبيعي (مثال: https://example.com)" />
@@ -563,7 +567,7 @@
   <div id="loginModal" class="modal-backdrop">
     <div class="modal">
       <h3 style="margin:0;">دخول وضع المالك</h3>
-      <p class="muted" style="margin:0;">كلمة السر الافتراضية: <strong id="loginHintPass">admin123</strong> (تقدر تغيرها من جوه لوحة المالك، وجلسة الدخول بتتحفظ على جهازك)</p>
+      <p class="muted" style="margin:0;">أدخل كلمة السر الخاصة بلوحة المالك (جلسة الدخول بتتحفظ على جهازك).</p>
       <input id="passInput" type="password" placeholder="كلمة السر" />
       <div class="row" style="justify-content:flex-end;">
         <button class="ghost" onclick="closeModal('loginModal')">إلغاء</button>
@@ -1027,10 +1031,8 @@
 
     function openOwnerEntry() {
       if (state && state.isOwner) return switchView('owner');
-      const hint = document.getElementById('loginHintPass');
       const inp = document.getElementById('passInput');
       const modal = document.getElementById('loginModal');
-      if (hint) hint.textContent = (state && state.ownerPass) || DEFAULT_PASS;
       if (inp) inp.value = '';
       if (modal) modal.classList.add('open');
     }
