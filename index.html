@@ -586,6 +586,82 @@
       };
     }
 
+    let storesRegistry = {};
+    try {
+      const rawStores = localStorage.getItem(STORES_KEY);
+      if (rawStores) storesRegistry = JSON.parse(rawStores) || {};
+    } catch {}
+
+    let state = {
+      isOwner: false,
+      activeOwnerSlug: '',
+      ownerPass: DEFAULT_PASS,
+      storeSlug: 'turbovax',
+      storeName: 'Turbovax',
+      vfNumber: '',
+      plan: 'none',
+      isPaidPlan: false,
+      trialStarted: false,
+      trialStartedAt: '',
+      subRenewalDate: '',
+      subNotifiedForDate: '',
+      fbPage: '',
+      ringtone: 'ding',
+      customRingtoneName: '',
+      customRingtoneData: '',
+      items: [],
+      orders: [],
+      manualSales: [],
+      notifications: [],
+      workerUrl: '',
+      adminKey: '',
+      subRequests: []
+    };
+    let bookingId = null;
+
+    try {
+      const s = localStorage.getItem(KEY);
+      if (s) state = { ...state, ...JSON.parse(s) };
+    } catch {}
+
+
+    const save = () => {
+      try {
+        state.storeSlug = slugifyStore(state.storeSlug || state.storeName);
+        if (state.isOwner) state.activeOwnerSlug = state.storeSlug;
+        else if (state.activeOwnerSlug === state.storeSlug) state.activeOwnerSlug = '';
+
+        const snapshot = {
+          storeSlug: state.storeSlug,
+          storeName: state.storeName,
+          ownerPass: state.ownerPass,
+          vfNumber: state.vfNumber,
+          plan: state.plan,
+          isPaidPlan: !!state.isPaidPlan,
+          trialStarted: !!state.trialStarted,
+          trialStartedAt: state.trialStartedAt || '',
+          subRenewalDate: state.subRenewalDate || '',
+          subNotifiedForDate: state.subNotifiedForDate || '',
+          fbPage: state.fbPage || '',
+          ringtone: state.ringtone || 'ding',
+          customRingtoneName: state.customRingtoneName || '',
+          customRingtoneData: state.customRingtoneData || '',
+          items: state.items || [],
+          orders: state.orders || [],
+          manualSales: state.manualSales || [],
+          notifications: state.notifications || [],
+          subRequests: state.subRequests || []
+        };
+        storesRegistry[state.storeSlug] = snapshot;
+        localStorage.setItem(STORES_KEY, JSON.stringify(storesRegistry));
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('مساحة التخزين المحلي ممتلئة.');
+      }
+    };
+    const avail = it => Math.max(0, (it.qty || 0) - (it.reserved || 0));
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
     function getTrialInfo() {
       if (state.isPaidPlan) {
         const label = state.plan === 'vip' ? 'VIP معرض' : state.plan === 'pro' ? 'باقة 500 ج + فيسبوك' : 'باقة 300 ج';
@@ -684,10 +760,13 @@
     }
 
     function openOwnerEntry() {
-      if (state.isOwner) return switchView('owner');
-      document.getElementById('loginHintPass').textContent = state.ownerPass || DEFAULT_PASS;
-      document.getElementById('passInput').value = '';
-      document.getElementById('loginModal').classList.add('open');
+      if (state && state.isOwner) return switchView('owner');
+      const hint = document.getElementById('loginHintPass');
+      const inp = document.getElementById('passInput');
+      const modal = document.getElementById('loginModal');
+      if (hint) hint.textContent = (state && state.ownerPass) || DEFAULT_PASS;
+      if (inp) inp.value = '';
+      if (modal) modal.classList.add('open');
     }
 
     function switchView(v) {
