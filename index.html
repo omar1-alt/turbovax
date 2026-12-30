@@ -839,6 +839,7 @@
       alert('تم تغيير كلمة سر وضع المالك بنجاح!');
     }
     function logoutOwner() { state.isOwner = false; save(); syncHeader(); switchView('shop'); }
+    function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'ringtoneModal') renderRingtoneUI(); if (id === 'plansModal') { const subInp = document.getElementById('subRenewalDate'); if (subInp) subInp.value = state.subRenewalDate || defaultRenewal; checkSubscriptionReminder(); document.getElementById('planBasicBox')?.classList.toggle('active', state.plan !== 'pro'); document.getElementById('planProBox')?.classList.toggle('active', state.plan === 'pro'); } }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openAddModal() { document.getElementById('addModal').classList.add('open'); }
 
@@ -1133,8 +1134,8 @@
     }
 
     async function saveAndRefreshSubscriptions() {
-      state.workerUrl = document.getElementById('adminWorkerUrl').value.trim();
-      state.adminKey = document.getElementById('adminSecretKey').value;
+      state.workerUrl = document.getElementById('adminWorkerUrl')?.value.trim() || state.workerUrl || '';
+      state.adminKey = document.getElementById('adminSecretKey')?.value || state.adminKey || '';
       save();
       if (state.workerUrl) {
         try {
@@ -1145,38 +1146,13 @@
           if (data.ok && Array.isArray(data.requests)) state.subRequests = data.requests;
         } catch {}
       }
-  
-    (function ensureZero404Icons() {
-      const FALLBACK_LOGO = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBiMTEyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxZTI5M2IiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdvbGQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTA0NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNiNDUzMDkiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgogIDxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjQ3MiIgaGVpZ2h0PSI0NzIiIHJ4PSI5NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2dvbGQpIiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBTdHlsaXplZCBzcG9ydGJpa2Ugc2lsaG91ZXR0ZSBiZWhpbmQgc3RlbSAtLT4KICA8cGF0aCBkPSJNOTggMzU1IEMxMTggMzEwLCAxNjUgMjkyLCAyMjAgMjk2IEwyODUgMjc4IEMzMjYgMjY2LCAzNjYgMjc2LCA0MDUgMzE2IEw0MjIgMzQ2IEwzOTAgMzU2IEMzNzggMzMyLCAzNTQgMzIyLCAzMjYgMzMyIEwyODggMzU1IEwxNjggMzYyIEMxNTIgMzg0LCAxMTQgMzg4LCA5OCAzNTUgWiIgZmlsbD0iIzMzNDE1NSIgb3BhY2l0eT0iMC42NSIvPgogIDxjaXJjbGUgY3g9IjE0NSIgY3k9IjM2OCIgcj0iMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iMC43Ii8+CiAgPGNpcmNsZSBjeD0iMzc4IiBjeT0iMzY4IiByPSIzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEwIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIEJvbGQgR29sZCBUIC0tPgogIDxwYXRoIGQ9Ik0xMTIgMTA4IEg0MDAgVjE3NCBIMjkzIFY0MDggSDIxOSBWMTc0IEgxMTIgWiIgZmlsbD0idXJsKCNnb2xkKSIgc3Ryb2tlPSIjZmVmMDhhIiBzdHJva2Utd2lkdGg9IjQiLz4KPC9zdmc+';
-      document.querySelectorAll('img').forEach(img => {
-        img.addEventListener('error', () => {
-          if (img.src !== FALLBACK_LOGO) img.src = FALLBACK_LOGO;
-        }, { once: true });
-        if (!img.complete || img.naturalWidth === 0) {
-          img.src = FALLBACK_LOGO;
-        }
-      });
-      const mLink = document.getElementById('pwaManifestLink');
-      if (mLink) {
-        fetch('./manifest.json').then(r => {
-          if (!r.ok) throw new Error('missing manifest');
-          return r.json();
-        }).then(m => {
-          const hasValidIcon = Array.isArray(m.icons) && m.icons.length > 0;
-          if (!hasValidIcon) mLink.href = 'data:application/manifest+json;base64,eyJpZCI6ICIuLyIsICJuYW1lIjogIlR1cmJvdmF4IiwgInNob3J0X25hbWUiOiAiVHVyYm92YXgiLCAic3RhcnRfdXJsIjogIi4vIiwgInNjb3BlIjogIi4vIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwZjE3MmEiLCAidGhlbWVfY29sb3IiOiAiIzBmMTcyYSIsICJkaXIiOiAicnRsIiwgImxhbmciOiAiYXIiLCAiaWNvbnMiOiBbeyJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlqNEtJQ0E4WkdWbWN6NEtJQ0FnSUR4c2FXNWxZWEpIY21Ga2FXVnVkQ0JwWkQwaVltY2lJSGd4UFNJd0lpQjVNVDBpTUNJZ2VESTlJakVpSUhreVBTSXhJajRLSUNBZ0lDQWdQSE4wYjNBZ2IyWm1jMlYwUFNJd0pTSWdjM1J2Y0MxamIyeHZjajBpSXpCaU1URXlNQ0l2UGdvZ0lDQWdJQ0E4YzNSdmNDQnZabVp6WlhROUlqRXdNQ1VpSUhOMGIzQXRZMjlzYjNJOUlpTXhaVEk1TTJJaUx6NEtJQ0FnSUR3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2lBZ0lDQThiR2x1WldGeVIzSmhaR2xsYm5RZ2FXUTlJbWR2YkdRaUlIZ3hQU0l3SWlCNU1UMGlNQ0lnZURJOUlqRWlJSGt5UFNJeElqNEtJQ0FnSUNBZ1BITjBiM0FnYjJabWMyVjBQU0l3SlNJZ2MzUnZjQzFqYjJ4dmNqMGlJMlprWlRBME55SXZQZ29nSUNBZ0lDQThjM1J2Y0NCdlptWnpaWFE5SWpVMUpTSWdjM1J2Y0MxamIyeHZjajBpSTJWaFlqTXdPQ0l2UGdvZ0lDQWdJQ0E4YzNSdmNDQnZabVp6WlhROUlqRXdNQ1VpSUhOMGIzQXRZMjlzYjNJOUlpTmlORFV6TURraUx6NEtJQ0FnSUR3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2lBZ1BDOWtaV1p6UGdvZ0lEeHlaV04wSUhkcFpIUm9QU0kxTVRJaUlHaGxhV2RvZEQwaU5URXlJaUJ5ZUQwaU1URXlJaUJtYVd4c1BTSjFjbXdvSTJKbktTSXZQZ29nSUR4eVpXTjBJSGc5SWpJd0lpQjVQU0l5TUNJZ2QybGtkR2c5SWpRM01pSWdhR1ZwWjJoMFBTSTBOeklpSUhKNFBTSTVOaUlnWm1sc2JEMGlibTl1WlNJZ2MzUnliMnRsUFNKMWNtd29JMmR2YkdRcElpQnpkSEp2YTJVdGQybGtkR2c5SWpFd0lpOCtDaUFnUENFdExTQlRkSGxzYVhwbFpDQnpjRzl5ZEdKcGEyVWdjMmxzYUc5MVpYUjBaU0JpWldocGJtUWdjM1JsYlNBdExUNEtJQ0E4Y0dGMGFDQmtQU0pOT1RnZ016VTFJRU14TVRnZ016RXdMQ0F4TmpVZ01qa3lMQ0F5TWpBZ01qazJJRXd5T0RVZ01qYzRJRU16TWpZZ01qWTJMQ0F6TmpZZ01qYzJMQ0EwTURVZ016RTJJRXcwTWpJZ016UTJJRXd6T1RBZ016VTJJRU16TnpnZ016TXlMQ0F6TlRRZ016SXlMQ0F6TWpZZ016TXlJRXd5T0RnZ016VTFJRXd4TmpnZ016WXlJRU14TlRJZ016ZzBMQ0F4TVRRZ016ZzRMQ0E1T0NBek5UVWdXaUlnWm1sc2JEMGlJek16TkRFMU5TSWdiM0JoWTJsMGVUMGlNQzQyTlNJdlBnb2dJRHhqYVhKamJHVWdZM2c5SWpFME5TSWdZM2s5SWpNMk9DSWdjajBpTXpnaUlHWnBiR3c5SW01dmJtVWlJSE4wY205clpUMGlJemswWVROaU9DSWdjM1J5YjJ0bExYZHBaSFJvUFNJeE1DSWdiM0JoWTJsMGVUMGlNQzQzSWk4K0NpQWdQR05wY21Oc1pTQmplRDBpTXpjNElpQmplVDBpTXpZNElpQnlQU0l6T0NJZ1ptbHNiRDBpYm05dVpTSWdjM1J5YjJ0bFBTSWpPVFJoTTJJNElpQnpkSEp2YTJVdGQybGtkR2c5SWpFd0lpQnZjR0ZqYVhSNVBTSXdMamNpTHo0S0lDQThJUzB0SUVKdmJHUWdSMjlzWkNCVUlDMHRQZ29nSUR4d1lYUm9JR1E5SWsweE1USWdNVEE0SUVnME1EQWdWakUzTkNCSU1qa3pJRlkwTURnZ1NESXhPU0JXTVRjMElFZ3hNVElnV2lJZ1ptbHNiRDBpZFhKc0tDTm5iMnhrS1NJZ2MzUnliMnRsUFNJalptVm1NRGhoSWlCemRISnZhMlV0ZDJsa2RHZzlJalFpTHo0S1BDOXpkbWMrIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9zdmcreG1sIiwgInB1cnBvc2UiOiAiYW55IG1hc2thYmxlIn1dfQ==';
-        }).catch(() => {
-          mLink.href = 'data:application/manifest+json;base64,eyJpZCI6ICIuLyIsICJuYW1lIjogIlR1cmJvdmF4IiwgInNob3J0X25hbWUiOiAiVHVyYm92YXgiLCAic3RhcnRfdXJsIjogIi4vIiwgInNjb3BlIjogIi4vIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwZjE3MmEiLCAidGhlbWVfY29sb3IiOiAiIzBmMTcyYSIsICJkaXIiOiAicnRsIiwgImxhbmciOiAiYXIiLCAiaWNvbnMiOiBbeyJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlqNEtJQ0E4WkdWbWN6NEtJQ0FnSUR4c2FXNWxZWEpIY21Ga2FXVnVkQ0JwWkQwaVltY2lJSGd4UFNJd0lpQjVNVDBpTUNJZ2VESTlJakVpSUhreVBTSXhJajRLSUNBZ0lDQWdQSE4wYjNBZ2IyWm1jMlYwUFNJd0pTSWdjM1J2Y0MxamIyeHZjajBpSXpCaU1URXlNQ0l2UGdvZ0lDQWdJQ0E4YzNSdmNDQnZabVp6WlhROUlqRXdNQ1VpSUhOMGIzQXRZMjlzYjNJOUlpTXhaVEk1TTJJaUx6NEtJQ0FnSUR3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2lBZ0lDQThiR2x1WldGeVIzSmhaR2xsYm5RZ2FXUTlJbWR2YkdRaUlIZ3hQU0l3SWlCNU1UMGlNQ0lnZURJOUlqRWlJSGt5UFNJeElqNEtJQ0FnSUNBZ1BITjBiM0FnYjJabWMyVjBQU0l3SlNJZ2MzUnZjQzFqYjJ4dmNqMGlJMlprWlRBME55SXZQZ29nSUNBZ0lDQThjM1J2Y0NCdlptWnpaWFE5SWpVMUpTSWdjM1J2Y0MxamIyeHZjajBpSTJWaFlqTXdPQ0l2UGdvZ0lDQWdJQ0E4YzNSdmNDQnZabVp6WlhROUlqRXdNQ1VpSUhOMGIzQXRZMjlzYjNJOUlpTmlORFV6TURraUx6NEtJQ0FnSUR3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2lBZ1BDOWtaV1p6UGdvZ0lEeHlaV04wSUhkcFpIUm9QU0kxTVRJaUlHaGxhV2RvZEQwaU5URXlJaUJ5ZUQwaU1URXlJaUJtYVd4c1BTSjFjbXdvSTJKbktTSXZQZ29nSUR4eVpXTjBJSGc5SWpJd0lpQjVQU0l5TUNJZ2QybGtkR2c5SWpRM01pSWdhR1ZwWjJoMFBTSTBOeklpSUhKNFBTSTVOaUlnWm1sc2JEMGlibTl1WlNJZ2MzUnliMnRsUFNKMWNtd29JMmR2YkdRcElpQnpkSEp2YTJVdGQybGtkR2c5SWpFd0lpOCtDaUFnUENFdExTQlRkSGxzYVhwbFpDQnpjRzl5ZEdKcGEyVWdjMmxzYUc5MVpYUjBaU0JpWldocGJtUWdjM1JsYlNBdExUNEtJQ0E4Y0dGMGFDQmtQU0pOT1RnZ016VTFJRU14TVRnZ016RXdMQ0F4TmpVZ01qa3lMQ0F5TWpBZ01qazJJRXd5T0RVZ01qYzRJRU16TWpZZ01qWTJMQ0F6TmpZZ01qYzJMQ0EwTURVZ016RTJJRXcwTWpJZ016UTJJRXd6T1RBZ016VTJJRU16TnpnZ016TXlMQ0F6TlRRZ016SXlMQ0F6TWpZZ016TXlJRXd5T0RnZ016VTFJRXd4TmpnZ016WXlJRU14TlRJZ016ZzBMQ0F4TVRRZ016ZzRMQ0E1T0NBek5UVWdXaUlnWm1sc2JEMGlJek16TkRFMU5TSWdiM0JoWTJsMGVUMGlNQzQyTlNJdlBnb2dJRHhqYVhKamJHVWdZM2c5SWpFME5TSWdZM2s5SWpNMk9DSWdjajBpTXpnaUlHWnBiR3c5SW01dmJtVWlJSE4wY205clpUMGlJemswWVROaU9DSWdjM1J5YjJ0bExYZHBaSFJvUFNJeE1DSWdiM0JoWTJsMGVUMGlNQzQzSWk4K0NpQWdQR05wY21Oc1pTQmplRDBpTXpjNElpQmplVDBpTXpZNElpQnlQU0l6T0NJZ1ptbHNiRDBpYm05dVpTSWdjM1J5YjJ0bFBTSWpPVFJoTTJJNElpQnpkSEp2YTJVdGQybGtkR2c5SWpFd0lpQnZjR0ZqYVhSNVBTSXdMamNpTHo0S0lDQThJUzB0SUVKdmJHUWdSMjlzWkNCVUlDMHRQZ29nSUR4d1lYUm9JR1E5SWsweE1USWdNVEE0SUVnME1EQWdWakUzTkNCSU1qa3pJRlkwTURnZ1NESXhPU0JXTVRjMElFZ3hNVElnV2lJZ1ptbHNiRDBpZFhKc0tDTm5iMnhrS1NJZ2MzUnliMnRsUFNJalptVm1NRGhoSWlCemRISnZhMlV0ZDJsa2RHZzlJalFpTHo0S1BDOXpkbWMrIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9zdmcreG1sIiwgInB1cnBvc2UiOiAiYW55IG1hc2thYmxlIn1dfQ==';
-        });
-      }
-    })();
-
-    renderSubRequests();
+      renderSubRequests();
     }
 
     async function sendGiftSubscription() {
-      const phone = document.getElementById('giftPhone').value.trim();
-      const plan = document.getElementById('giftPlan').value;
-      const days = Math.max(1, parseInt(document.getElementById('giftDays').value, 10) || 30);
+      const phone = document.getElementById('giftPhone')?.value.trim() || '';
+      const plan = document.getElementById('giftPlan')?.value || 'basic';
+      const days = Math.max(1, parseInt(document.getElementById('giftDays')?.value, 10) || 30);
       const price = plan === 'vip' ? 950 : plan === 'pro' ? 500 : 300;
       if (!phone) return alert('اكتب رقم العميل');
       const payload = { phone, plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
@@ -1191,6 +1167,25 @@
       }
       renderSubRequests();
       alert('تم إهداء الاشتراك بنجاح!');
+    }
+
+    async function updateSubStatus(id, status) {
+      const row = (state.subRequests || []).find(x => x.id === id);
+      if (row) row.status = status;
+      save();
+      if (state.workerUrl) {
+        try {
+          await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(state.adminKey ? { 'X-Admin-Key': state.adminKey } : {})
+            },
+            body: JSON.stringify({ id, status })
+          });
+        } catch {}
+      }
+      renderSubRequests();
     }
 
     function renderSubRequests() {
@@ -1217,25 +1212,6 @@
             </div>
           </div>
         `).join('');
-      }
-
-      async function updateSubStatus(id, status) {
-        const row = (state.subRequests || []).find(x => x.id === id);
-        if (row) row.status = status;
-        save();
-        if (state.workerUrl) {
-          try {
-            await fetch(state.workerUrl.replace(/\/$/, '') + '/api/subscriptions', {
-              method: 'PATCH',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(state.adminKey ? { 'X-Admin-Key': state.adminKey } : {})
-              },
-              body: JSON.stringify({ id, status })
-            });
-          } catch {}
-        }
-        renderSubRequests();
       }
     }
 
