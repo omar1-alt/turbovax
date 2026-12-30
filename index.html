@@ -257,6 +257,7 @@
         <span id="ownerBtnLabel">وضع المالك</span>
         <span id="notifBadge" class="notif-count hidden">0</span>
       </button>
+      <button id="headerLogoutBtn" class="danger hidden" onclick="logoutOwner()">خروج</button>
       <button class="primary" onclick="triggerInstallApp()">تثبيت</button>
       <button class="ghost" onclick="switchView('qr')">QR المحل</button>
     </div>
@@ -1018,6 +1019,8 @@
         badge.textContent = tInfo.label;
         badge.classList.add('plan-basic');
       }
+      const hLogout = document.getElementById('headerLogoutBtn');
+      if (hLogout) hLogout.classList.toggle('hidden', !state.isOwner);
       syncTrialUI();
       updateAlertUI();
     }
@@ -1067,6 +1070,8 @@
     }
     function logoutOwner() {
       state.isOwner = false;
+      state.activeOwnerSlug = '';
+      state.isPlatformAdmin = false;
       ['passInput', 'curPassInput', 'newPassInput', 'confirmPassInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';

@@ -168,9 +168,12 @@ function renderAdminHtml(plansList) {
         <h2 style="margin:0 0 4px;">🛡️ صندوق الأدمن المركزي v2 — Turbovax</h2>
         <div class="muted">فصل حقيقي للطلبات + عدّادات + أرشيف اليوم المختار بالساعة والتاريخ</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span id="authStatus" class="badge">غير مسجل</span>
         <input id="adminKeyInput" type="password" placeholder="ADMIN_KEY (إن وُجد)" />
+        <button class="active" onclick="saveKeyAndLoad()">حفظ ودخول</button>
         <button onclick="loadAll()">تحديث</button>
+        <button class="bad" onclick="logoutAdmin()">خروج</button>
       </div>
     </div>
 
@@ -231,15 +234,59 @@ function renderAdminHtml(plansList) {
     let DATA = { requests: [], archiveByDay: [], todayKey: '' };
     let currentTab = 'pending';
 
+    const KEY_STORAGE = 'turbovax_worker_admin_key_v1';
+
+    function getSavedKey() {
+      try { return localStorage.getItem(KEY_STORAGE) || ''; } catch { return ''; }
+    }
+
+    function setAuthUi(loggedIn) {
+      const el = document.getElementById('authStatus');
+      if (!el) return;
+      el.textContent = loggedIn ? 'مفتوح ✓' : 'مقفل 🔒';
+      el.style.color = loggedIn ? '#4ade80' : '#fbbf24';
+      el.style.borderColor = loggedIn ? '#166534' : '#b45309';
+    }
+
     function headers() {
-      const k = document.getElementById('adminKeyInput').value.trim();
+      const inp = document.getElementById('adminKeyInput');
+      const k = (inp && inp.value.trim()) || getSavedKey();
       return k ? { 'Content-Type': 'application/json', 'X-Admin-Key': k } : { 'Content-Type': 'application/json' };
     }
 
-    async function loadAll() {
+    async function saveKeyAndLoad() {
+      const inp = document.getElementById('adminKeyInput');
+      const k = (inp && inp.value.trim()) || '';
+      if (!k) return alert('اكتب الـ ADMIN_KEY أولاً');
+      try { localStorage.setItem(KEY_STORAGE, k); } catch {}
+      await loadAll(true);
+    }
+
+    function logoutAdmin() {
+      try { localStorage.removeItem(KEY_STORAGE); } catch {}
+      const inp = document.getElementById('adminKeyInput');
+      if (inp) inp.value = '';
+      DATA = { requests: [], archiveByDay: [], todayKey: '' };
+      setAuthUi(false);
+      renderStats();
+      renderRequests();
+      renderDays();
+    }
+
+    async function loadAll(showAlertOnFail = false) {
+      const saved = getSavedKey();
+      const inp = document.getElementById('adminKeyInput');
+      if (inp && saved && !inp.value) inp.value = saved;
       const res = await fetch('/api/subscriptions', { headers: headers() });
-      const j = await res.json();
-      if (!j.ok) return alert(j.error || 'تعذر التحميل');
+      const j = await res.json().catch(() => ({}));
+      if (!j.ok) {
+        setAuthUi(false);
+        if (showAlertOnFail || res.status !== 401) {
+          alert(j.error || 'تعذر التحميل — تأكد من ADMIN_KEY');
+        }
+        return;
+      }
+      setAuthUi(true);
       DATA = j;
       const dp = document.getElementById('dayPicker');
       if (dp && !dp.value && j.todayKey) dp.value = j.todayKey;
