@@ -218,6 +218,14 @@
       border-bottom-color: #f87171;
       color: #fef2f2;
     }
+    .security-warn-box {
+      border: 2px solid #f59e0b;
+      background: linear-gradient(90deg, rgba(146,64,14,0.35), rgba(180,83,9,0.22));
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .security-warn-box ul { margin: 8px 0 0; padding-right: 20px; }
     .trial-lock-box {
       border: 2px solid #f59e0b;
       background: #171923;
@@ -339,15 +347,40 @@
           <button class="primary" onclick="openSubRequest('basic', 300, 30)">طلب الباقة الأساسية (300 ج)</button>
         </div>
       </div>
+      <div id="ownerSecurityBox" class="security-warn-box hidden">
+        <strong>⚠️ تنبيه أمني إلزامي لحماية حسابك ومنع انتحال الصفة:</strong>
+        <ul id="ownerSecurityList" class="muted" style="color:#fef3c7;"></ul>
+      </div>
       <!-- صندوق الإشعارات والطلبات -->
       <div id="notifPanel" class="panel">
         <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <h3 style="margin:0;">🔔 الإشعارات والطلبات</h3>
+          <h3 style="margin:0;">🛒 حجوزات الزبائن وإشعارات المتجر</h3>
           <button class="ghost" onclick="markAllNotifsRead()">تعليم الكل كمقروء</button>
         </div>
         <div id="notifList"></div>
       </div>
 
+      <!-- لوحة الأدمن المركزي (طلبات الاشتراك والهدايا فقط) -->
+      <div id="adminCentralPanel" class="panel" style="border-color:#eab308;">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">🛡️ صندوق الأدمن المركزي (طلبات الاشتراك والهدايا)</h3>
+            <div class="muted">يظهر هنا طلبات الاشتراك/التجديد والإهداءات فقط — لا تظهر لأصحاب المحلات.</div>
+          </div>
+          <span id="subRequestsStatus" class="badge">مفيش طلبات جديدة ✓</span>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="giftPhone" placeholder="رقم هاتف/محفظة المحل للإهداء" style="flex:1; min-width:180px;" />
+          <select id="giftPlan">
+            <option value="basic">الأساسية (300 ج)</option>
+            <option value="pro">المتكاملة (500 ج)</option>
+            <option value="vip">VIP معرض (950 ج)</option>
+          </select>
+          <input id="giftDays" type="number" min="1" value="30" style="width:90px;" />
+          <button class="warn" onclick="sendGiftSubscription()">🎁 إرسال هدية</button>
+        </div>
+        <div id="subRequestsList"></div>
+      </div>
       <!-- إعدادات المحل -->
       <div class="panel">
         <h3 style="margin:0 0 10px;">🏪 بيانات المحل</h3>
@@ -589,6 +622,8 @@
         orders: [],
         manualSales: [],
         notifications: [],
+        adminNotifications: [],
+        ownerNotifications: [],
         subRequests: []
       };
     }
@@ -620,6 +655,8 @@
       orders: [],
       manualSales: [],
       notifications: [],
+      adminNotifications: [],
+      ownerNotifications: [],
       workerUrl: '',
       adminKey: '',
       subRequests: []
@@ -657,6 +694,8 @@
           orders: state.orders || [],
           manualSales: state.manualSales || [],
           notifications: state.notifications || [],
+          adminNotifications: state.adminNotifications || [],
+          ownerNotifications: state.ownerNotifications || [],
           subRequests: state.subRequests || []
         };
         storesRegistry[state.storeSlug] = snapshot;
@@ -733,15 +772,31 @@
       }
     }
 
-    function pushNotification(title, body) {
-      state.notifications = state.notifications || [];
-      state.notifications.unshift({
+    function isPlatformAdmin() {
+      return !!(state.isOwner && state.storeSlug === 'turbovax');
+    }
+
+    function getActiveNotifList() {
+      state.ownerNotifications = state.ownerNotifications || [];
+      state.adminNotifications = state.adminNotifications || [];
+      return isPlatformAdmin() ? state.adminNotifications : state.ownerNotifications;
+    }
+
+    function pushNotification(title, body, target = 'owner') {
+      const entry = {
         id: Date.now() + Math.floor(Math.random() * 1000),
         title,
         body,
         date: new Date().toLocaleString('ar-EG'),
         read: false
-      });
+      };
+      if (target === 'admin') {
+        state.adminNotifications = state.adminNotifications || [];
+        state.adminNotifications.unshift(entry);
+      } else {
+        state.ownerNotifications = state.ownerNotifications || [];
+        state.ownerNotifications.unshift(entry);
+      }
       save();
       updateAlertUI();
       if (state.isOwner) renderNotifications();
@@ -749,7 +804,8 @@
     }
 
     function markNotifRead(id) {
-      const n = (state.notifications || []).find(x => x.id === id);
+      const list = getActiveNotifList();
+      const n = list.find(x => x.id === id);
       if (n) n.read = true;
       save();
       updateAlertUI();
@@ -757,7 +813,7 @@
     }
 
     function markAllNotifsRead() {
-      (state.notifications || []).forEach(n => { n.read = true; });
+      getActiveNotifList().forEach(n => { n.read = true; });
       save();
       updateAlertUI();
       renderNotifications();
@@ -775,7 +831,8 @@
     }
 
     function updateAlertUI() {
-      const unread = (state.notifications || []).filter(n => !n.read).length;
+      const list = getActiveNotifList();
+      const unread = list.filter(n => !n.read).length;
       const badge = document.getElementById('notifBadge');
       if (badge) {
         badge.textContent = String(unread);
@@ -785,7 +842,9 @@
       if (banner) {
         banner.classList.toggle('hidden', !(state.isOwner && unread > 0));
         const bt = document.getElementById('ownerAlertBannerText');
-        if (bt) bt.textContent = `لديك ${unread} إشعار وطلب غير مقروء!`;
+        if (bt) bt.textContent = isPlatformAdmin()
+          ? `لديك ${unread} طلب اشتراك/هدية جديد في صندوق الأدمن!`
+          : `لديك ${unread} حجز/إشعار جديد للمحل!`;
       }
     }
 
@@ -1002,7 +1061,14 @@
       document.getElementById('confirmPassInput').value = '';
       alert('تم تغيير كلمة سر وضع المالك بنجاح!');
     }
-    function logoutOwner() { state.isOwner = false; save(); syncHeader(); switchView('shop'); }
+    function logoutOwner() {
+      state.isOwner = false;
+      ['passInput', 'curPassInput', 'newPassInput', 'confirmPassInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      save(); syncHeader(); switchView('shop');
+    }
     function openModal(id) { document.getElementById(id).classList.add('open'); if (id === 'ringtoneModal') renderRingtoneUI(); if (id === 'plansModal') { const subInp = document.getElementById('subRenewalDate'); if (subInp) subInp.value = state.subRenewalDate || defaultRenewal; checkSubscriptionReminder(); document.getElementById('planBasicBox')?.classList.toggle('active', state.plan !== 'pro'); document.getElementById('planProBox')?.classList.toggle('active', state.plan === 'pro'); } }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function openAddModal() { document.getElementById('addModal').classList.add('open'); }
@@ -1012,6 +1078,9 @@
       const digits = vf.replace(/\D/g, '');
       if (digits.length < 10) {
         return alert('لازم تضيف رقم فودافون كاش الخاص بالمحل أولاً (مش هيتسجل برقم افتراضي).');
+      }
+      if (digits === VF_DEFAULT && !isPlatformAdmin()) {
+        return alert('لا يمكن استخدام رقم المنصة كرقم لمحلك. أدخل رقم فودافون كاش الخاص بالمحل لمنع انتحال الصفة.');
       }
       state.storeName = document.getElementById('setStoreName').value.trim() || 'مخزن ومتجر المحل';
       state.vfNumber = vf;
@@ -1133,13 +1202,13 @@
       const now = new Date();
       const total = it.price * qty;
       state.orders.unshift({ id: Date.now(), date: now.toLocaleString('ar-EG'), day: now.toISOString().slice(0,10), itemId: it.id, itemName: it.name, price: it.price, qty, total, phone, wallet, status: 'pending' });
-      pushNotification('حجز جديد بفودافون كاش', `${name} حجز (${qty}) × ${it.name} بـ ${total} ج.م — من محفظة ${wallet}`);
+      pushNotification('حجز جديد بفودافون كاش', `${name} حجز (${qty}) × ${it.name} بـ ${total} ج.م — من محفظة ${wallet}`, 'owner');
       closeModal('bookModal'); renderShop();
       alert('تم تسجيل الحجز وإرسال تنبيه فوري للمالك!');
     }
 
     function renderNotifications() {
-      const list = state.notifications || [];
+      const list = getActiveNotifList();
       document.getElementById('notifList').innerHTML = list.length
         ? list.map(n => `
             <div class="notif-item ${n.read ? '' : 'unread'}">
@@ -1157,8 +1226,29 @@
         : '<div class="muted">لا توجد إشعارات حتى الآن.</div>';
     }
 
+    function renderOwnerSecurityWarnings() {
+      const box = document.getElementById('ownerSecurityBox');
+      const ul = document.getElementById('ownerSecurityList');
+      const adminPanel = document.getElementById('adminCentralPanel');
+      if (adminPanel) adminPanel.classList.toggle('hidden', !isPlatformAdmin());
+      if (!box || !ul) return;
+      const warnings = [];
+      if ((state.ownerPass || DEFAULT_PASS) === DEFAULT_PASS) {
+        warnings.push('كلمة السر ما زالت الافتراضية (admin123) — غيّرها فوراً من قسم «تغيير كلمة سر وضع المالك».');
+      }
+      const vfClean = (state.vfNumber || '').replace(/\D/g, '');
+      if (vfClean.length < 10) {
+        warnings.push('لم تقم بإدخال رقم فودافون كاش الخاص بمحلك — أدخله في «بيانات المحل» لتفعيل الحجز ومنع انتحال الصفة.');
+      } else if (vfClean === VF_DEFAULT) {
+        warnings.push('أنت تستخدم رقم المنصة الافتراضي كرقم للمحل — غيّره إلى رقم محفظتك الخاصة فوراً.');
+      }
+      ul.innerHTML = warnings.map(w => `<li>${esc(w)}</li>`).join('');
+      box.classList.toggle('hidden', warnings.length === 0);
+    }
+
     function renderOwner() {
       document.getElementById('ownerStoreTitle').textContent = state.storeName || 'المحل';
+      renderOwnerSecurityWarnings();
       
       document.getElementById('setStoreName').value = state.storeName || '';
       document.getElementById('setVfNumber').value = state.vfNumber || '';
@@ -1167,10 +1257,10 @@
       if (subInp) subInp.value = state.subRenewalDate || defaultRenewal;
       checkSubscriptionReminder();
 
-      document.getElementById('planBasicBox').classList.toggle('active', state.plan !== 'pro');
-      document.getElementById('planProBox').classList.toggle('active', state.plan === 'pro');
-      document.getElementById('fbLocked').classList.toggle('hidden', state.plan === 'pro');
-      document.getElementById('fbUnlocked').classList.toggle('hidden', state.plan !== 'pro');
+      document.getElementById('planBasicBox')?.classList.toggle('active', state.plan !== 'pro');
+      document.getElementById('planProBox')?.classList.toggle('active', state.plan === 'pro');
+      document.getElementById('fbLocked')?.classList.toggle('hidden', state.plan === 'pro');
+      document.getElementById('fbUnlocked')?.classList.toggle('hidden', state.plan !== 'pro');
 
       renderRingtoneUI();
       renderNotifications();
@@ -1372,7 +1462,8 @@
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
       pushNotification(
         'طلب اشتراك / تجديد جديد',
-        `رقم المحفظة المُحوَّل منها: ${phone} — الباقة: ${pendingSub.plan} (${pendingSub.price} ج.م / ${pendingSub.days} يوم) إلى ${VF_DEFAULT}`
+        `المحل: ${state.storeName || state.storeSlug} — رقم المحفظة المُحوَّل منها: ${phone} — الباقة: ${pendingSub.plan} (${pendingSub.price} ج.م / ${pendingSub.days} يوم) إلى ${VF_DEFAULT}`,
+        'admin'
       );
       save();
       if (false && state.workerUrl) {
@@ -1410,6 +1501,12 @@
       if (!phone) return alert('اكتب رقم العميل');
       const payload = { phone, plan, price, days, vf_target: VF_DEFAULT, is_gift: true };
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'gifted', created_at: new Date().toLocaleString('ar-EG') });
+      const expDate = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+      state.subRenewalDate = expDate;
+      state.plan = plan;
+      state.isPaidPlan = true;
+      pushNotification('🎁 تم إهداء باقة لمحلك', `تمت إضافة باقة ${plan} (${days} يوم) — سارية حتى ${expDate}.`, 'owner');
+      pushNotification('إرسال هدية اشتراك', `تم إهداء باقة ${plan} (${days} يوم) للرقم ${phone} حتى ${expDate}.`, 'admin');
       save();
       if (false && state.workerUrl) {
         try {
@@ -1424,7 +1521,34 @@
 
     async function updateSubStatus(id, status) {
       const row = (state.subRequests || []).find(x => x.id === id);
-      if (row) row.status = status;
+      if (row) {
+        row.status = status;
+        if (status === 'approved') {
+          const days = Math.max(1, parseInt(row.days, 10) || 30);
+          const expDate = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+          const targetSlug = row.storeSlug || state.storeSlug;
+          if (targetSlug && storesRegistry[targetSlug] && targetSlug !== state.storeSlug) {
+            storesRegistry[targetSlug].subRenewalDate = expDate;
+            storesRegistry[targetSlug].plan = row.plan || 'basic';
+            storesRegistry[targetSlug].isPaidPlan = true;
+            storesRegistry[targetSlug].ownerNotifications = storesRegistry[targetSlug].ownerNotifications || [];
+            storesRegistry[targetSlug].ownerNotifications.unshift({
+              id: Date.now() + Math.floor(Math.random() * 1000),
+              title: '✅ تمت الموافقة على الاشتراك',
+              body: `تم تفعيل باقة ${row.plan || 'basic'} — سارية حتى ${expDate}.`,
+              date: new Date().toLocaleString('ar-EG'),
+              read: false
+            });
+          } else {
+            state.subRenewalDate = expDate;
+            state.plan = row.plan || 'basic';
+            state.isPaidPlan = true;
+            pushNotification('✅ تمت الموافقة على الاشتراك', `تم تفعيل باقة ${state.plan} — سارية حتى ${expDate}.`, 'owner');
+          }
+        } else if (status === 'rejected') {
+          pushNotification('❌ تم رفض طلب الاشتراك', `يرجى مراجعة بيانات التحويل والتواصل مع الإدارة.`, 'owner');
+        }
+      }
       save();
       if (false && state.workerUrl) {
         try {
@@ -1471,6 +1595,7 @@
     renderSubRequests();
     syncHeader();
     renderShop();
+    if (state.isOwner) switchView('owner');
   </script>
   
 
