@@ -502,12 +502,19 @@
   <!-- طلب اشتراك فودافون كاش -->
   <div id="subReqModal" class="modal-backdrop">
     <div class="modal">
-      <h3 style="margin:0;">طلب اشتراك في الباقة</h3>
+      <h3 style="margin:0;">💳 دفع وتأكيد الاشتراك</h3>
       <div id="subReqInfo" class="muted"></div>
-      <input id="subReqPhone" placeholder="رقم تليفونك / محفظتك" />
+      <div class="panel" style="margin:0; padding:12px; border-color:#eab308; background:#0b0f19;">
+        <div class="muted" style="margin-bottom:4px;">حوّل المبلغ على رقم فودافون كاش التالي:</div>
+        <div class="row" style="justify-content:space-between;">
+          <strong id="subReqTargetVf" style="font-size:1.3rem; color:#facc15; direction:ltr;">01007968078</strong>
+          <button class="blue" type="button" onclick="copyVfNumber(VF_DEFAULT)">نسخ الرقم</button>
+        </div>
+      </div>
+      <input id="subReqPhone" placeholder="رقم تليفونك / محفظة فودافون كاش اللي حولت منها (إجباري)" />
       <div class="row" style="justify-content:flex-end;">
         <button class="ghost" onclick="closeModal('subReqModal')">إلغاء</button>
-        <button class="gold-btn" style="margin-top:0;" onclick="submitSubRequest()">إرسال الطلب</button>
+        <button class="gold-btn" style="margin-top:0;" onclick="submitSubRequest()">إرسال طلب التأكيد</button>
       </div>
     </div>
   </div>
@@ -656,11 +663,207 @@
         localStorage.setItem(STORES_KEY, JSON.stringify(storesRegistry));
         localStorage.setItem(KEY, JSON.stringify(state));
       } catch (e) {
-        alert('مساحة التخزين المحلي ممتلئة.');
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+          alert('مساحة التخزين المحلي ممتلئة.');
+        } else {
+          console.error('Save error:', e);
+        }
       }
     };
     const avail = it => Math.max(0, (it.qty || 0) - (it.reserved || 0));
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function slugifyStore(name) {
+      const s = String(name || 'store')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9\u0600-\u06ff]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return s || 'store';
+    }
+
+    function getStoreSlug() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = params.get('store');
+      if (fromUrl) return slugifyStore(fromUrl);
+      if (state.storeSlug) return slugifyStore(state.storeSlug);
+      return slugifyStore(state.storeName);
+    }
+
+    function getNormalUrl(base, slug) {
+      const clean = String(base || '').split('?')[0].split('#')[0] || 'https://example.com';
+      return slug ? `${clean}?store=${encodeURIComponent(slug)}` : clean;
+    }
+
+    function getDaysUntilRenewal() {
+      if (!state.subRenewalDate) return 0;
+      const target = Date.parse(state.subRenewalDate + 'T23:59:59');
+      if (isNaN(target)) return 0;
+      return Math.ceil((target - Date.now()) / 86400000);
+    }
+
+    function saveSubscriptionDate() {
+      const inp = document.getElementById('subRenewalDate');
+      if (!inp || !inp.value) return;
+      state.subRenewalDate = inp.value;
+      save();
+      syncHeader();
+      checkSubscriptionReminder();
+    }
+
+    function renewSubscription30Days() {
+      const curPlan = (state.plan === 'vip' || state.plan === 'pro') ? state.plan : 'basic';
+      const price = curPlan === 'vip' ? 950 : curPlan === 'pro' ? 500 : 300;
+      openSubRequest(curPlan, price, 30);
+    }
+
+    function checkSubscriptionReminder() {
+      const txt = document.getElementById('subStatusText');
+      if (!txt) return;
+      if (state.isPaidPlan && state.subRenewalDate) {
+        const d = getDaysUntilRenewal();
+        txt.textContent = d >= 0
+          ? `الاشتراك فعال — متبقي ${d} يوم (حتى ${state.subRenewalDate}).`
+          : `انتهى الاشتراك في ${state.subRenewalDate}. يرجى التجديد.`;
+      } else {
+        const t = getTrialInfo();
+        txt.textContent = t.notStarted
+          ? 'الباقة المجانية الجديدة: 3 أيام تجربة فقط، وبعدها تتوقف الخدمة حتى الاشتراك.'
+          : (t.expired ? 'انتهت فترة التجربة المجانية (3 أيام). اختر باقة للتجديد.' : `فترة التجربة جارية — متبقي ${t.daysLeft} يوم.`);
+      }
+    }
+
+    function pushNotification(title, body) {
+      state.notifications = state.notifications || [];
+      state.notifications.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        title,
+        body,
+        date: new Date().toLocaleString('ar-EG'),
+        read: false
+      });
+      save();
+      updateAlertUI();
+      if (state.isOwner) renderNotifications();
+      try { playAlertSound(); } catch {}
+    }
+
+    function markNotifRead(id) {
+      const n = (state.notifications || []).find(x => x.id === id);
+      if (n) n.read = true;
+      save();
+      updateAlertUI();
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      (state.notifications || []).forEach(n => { n.read = true; });
+      save();
+      updateAlertUI();
+      renderNotifications();
+    }
+
+    function goToNotifications() {
+      if (!state.isOwner) return openOwnerEntry();
+      switchView('owner');
+      document.getElementById('notifPanel')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function goToSubscriptionSettings() {
+      if (!state.isOwner) return openOwnerEntry();
+      openModal('plansModal');
+    }
+
+    function updateAlertUI() {
+      const unread = (state.notifications || []).filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = String(unread);
+        badge.classList.toggle('hidden', unread === 0);
+      }
+      const banner = document.getElementById('ownerAlertBanner');
+      if (banner) {
+        banner.classList.toggle('hidden', !(state.isOwner && unread > 0));
+        const bt = document.getElementById('ownerAlertBannerText');
+        if (bt) bt.textContent = `لديك ${unread} إشعار وطلب غير مقروء!`;
+      }
+    }
+
+    function playAlertSound() {
+      try {
+        if (state.ringtone === 'custom' && state.customRingtoneData) {
+          new Audio(state.customRingtoneData).play().catch(() => {});
+          return;
+        }
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = state.ringtone === 'siren' ? 880 : state.ringtone === 'coin' ? 1200 : 660;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch {}
+    }
+
+    function enableBrowserNotifications() {
+      if (!('Notification' in window)) return alert('المتصفح لا يدعم الإشعارات.');
+      Notification.requestPermission().then(p => alert(p === 'granted' ? 'تم تفعيل الإشعارات!' : 'تم رفض الإشعارات.'));
+    }
+
+    function renderRingtoneUI() {
+      const sel = document.getElementById('ringtoneSelect');
+      if (sel) sel.value = state.ringtone || 'ding';
+      const st = document.getElementById('customSoundStatus');
+      const rm = document.getElementById('removeCustomRingtoneBtn');
+      if (state.customRingtoneName) {
+        if (st) st.textContent = 'النغمة المخصصة: ' + state.customRingtoneName;
+        rm?.classList.remove('hidden');
+      } else {
+        if (st) st.textContent = 'لم يتم اختيار ملف صوت مخصص بعد.';
+        rm?.classList.add('hidden');
+      }
+    }
+
+    function saveRingtoneChoice() {
+      const sel = document.getElementById('ringtoneSelect');
+      if (sel) { state.ringtone = sel.value; save(); }
+    }
+
+    function handleCustomRingtoneUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.customRingtoneName = file.name;
+        state.customRingtoneData = r.result;
+        state.ringtone = 'custom';
+        save();
+        renderRingtoneUI();
+      };
+      r.readAsDataURL(file);
+    }
+
+    function clearCustomRingtone() {
+      state.customRingtoneName = '';
+      state.customRingtoneData = '';
+      if (state.ringtone === 'custom') state.ringtone = 'ding';
+      save();
+      renderRingtoneUI();
+    }
+
+    function copyVfNumber(num) {
+      const text = String(num || VF_DEFAULT).trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert('تم نسخ الرقم: ' + text)).catch(() => prompt('انسخ الرقم:', text));
+      } else {
+        prompt('انسخ الرقم:', text);
+      }
+    }
+
 
     function getTrialInfo() {
       if (state.isPaidPlan) {
@@ -1153,8 +1356,12 @@
 
     function openSubRequest(plan, price, days) {
       pendingSub = { plan, price, days };
-      document.getElementById('subReqInfo').textContent = `الباقة: ${plan} — السعر: ${price} ج — المدة: ${days} يوم — التحويل إلى: ${VF_DEFAULT}`;
+      const label = plan === 'vip' ? 'VIP معرض' : plan === 'pro' ? 'الباقة المتكاملة' : 'الباقة الأساسية';
+      document.getElementById('subReqInfo').textContent = `الباقة: ${label} — المطلوب تحويله: ${price} ج.م — المدة: ${days} يوم`;
+      const vfEl = document.getElementById('subReqTargetVf');
+      if (vfEl) vfEl.textContent = VF_DEFAULT;
       document.getElementById('subReqPhone').value = '';
+      closeModal('plansModal');
       document.getElementById('subReqModal').classList.add('open');
     }
 
@@ -1163,6 +1370,10 @@
       if (!phone) return alert('اكتب رقم التليفون');
       const payload = { phone, plan: pendingSub.plan, price: pendingSub.price, days: pendingSub.days, vf_target: VF_DEFAULT, is_gift: false };
       state.subRequests.unshift({ id: Date.now(), ...payload, status: 'pending', created_at: new Date().toLocaleString('ar-EG') });
+      pushNotification(
+        'طلب اشتراك / تجديد جديد',
+        `رقم المحفظة المُحوَّل منها: ${phone} — الباقة: ${pendingSub.plan} (${pendingSub.price} ج.م / ${pendingSub.days} يوم) إلى ${VF_DEFAULT}`
+      );
       save();
       if (false && state.workerUrl) {
         try {
